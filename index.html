@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반복 업무 빼기, 학교 지원 채우기 · Apps Script 실습</title>
+<meta name="description" content="울산교육연구정보원 연구사를 위한 Apps Script 업무 경감 실습 안내 페이지">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F6F7FB; --paper:#FFFFFF; --ink:#1B1E2B; --sub:#5B6175; --line:#E3E6EF;
+  --accent:#4E5FD0; --accent-soft:#EEF0FC; --accent-ink:#2E3A9A;
+  --t1:#2F7D6B; --t1s:#E6F3EF; --t2:#B0662A; --t2s:#FBEFE4; --t3:#3B6FC4; --t3s:#E7EFFB; --t4:#8A4BB8; --t4s:#F3EAFA;
+  --warn:#B3412F; --warns:#FBEAE7;
+  --r:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;word-break:keep-all}
+a{color:var(--accent-ink)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* header */
+.hero{background:var(--ink);color:#fff;padding:56px 0 44px}
+.hero .eyebrow{font-size:13px;letter-spacing:.08em;color:#A9B1D6;font-weight:600}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:10px 0 12px;font-weight:800;letter-spacing:-.02em}
+.hero h1 span{color:#9FAAF5}
+.hero p{margin:0;color:#C9CEE4;font-size:17px}
+.hero .who{margin-top:22px;font-size:14px;color:#8E95B5}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;min-width:150px}
+.stat b{display:block;font-size:22px;color:#fff}
+.stat small{color:#A9B1D6;font-size:13px}
+
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(246,247,251,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--sub);font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px}
+nav.toc a:hover,nav.toc a.on{background:var(--accent-soft);color:var(--accent-ink)}
+
+section{padding:52px 0 8px}
+.sec-label{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+h2{font-size:clamp(22px,3.4vw,30px);margin:6px 0 8px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 22px}
+h3{font-size:18px;margin:0 0 8px}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card p{margin:0;color:var(--sub)}
+.card h3{margin-bottom:6px}
+
+/* type chips */
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.c1{color:var(--t1);background:var(--t1s)} .c2{color:var(--t2);background:var(--t2s)} .c3{color:var(--t3);background:var(--t3s)} .c4{color:var(--t4);background:var(--t4s)}
+.typecard{border-top:4px solid var(--line)}
+.typecard.k1{border-top-color:var(--t1)} .typecard.k2{border-top-color:var(--t2)} .typecard.k3{border-top-color:var(--t3)} .typecard.k4{border-top-color:var(--t4)}
+.typecard .num{font-size:13px;font-weight:800;color:var(--sub)}
+.typecard .ex{margin-top:10px;font-size:14px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 10px}
+
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#F0F2F8;font-size:13px;color:var(--sub);font-weight:700}
+tr:last-child td{border-bottom:none}
+.tbl-wrap{overflow-x:auto;border-radius:var(--r)}
+
+/* chooser */
+.chooser{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.q{margin-bottom:18px}
+.q .qt{font-weight:700;margin-bottom:10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.result{margin-top:6px;border-radius:12px;padding:18px 20px;display:none}
+.result.show{display:block}
+.result b{font-size:20px}
+.result .go{display:inline-block;margin-top:10px;font-weight:700}
+.hidden{display:none}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.steps li b{display:block}
+.steps li span{color:var(--sub);font-size:15px}
+.tip{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:11px 14px;font-size:14.5px;color:var(--accent-ink)}
+.tip::before{content:"TIP  ";font-weight:800}
+.warnbox{background:var(--warns);color:var(--warn);border-radius:10px;padding:11px 14px;font-size:14.5px;margin-top:12px}
+.path{font-family:var(--mono);font-size:13.5px;background:#F0F2F8;border-radius:6px;padding:1px 6px;color:var(--ink);white-space:nowrap}
+
+/* prompt box */
+.prompt{position:relative;background:#171A26;color:#E6E8F2;border-radius:var(--r);padding:18px 18px 18px;margin-top:14px}
+.prompt .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.prompt .pl{font-size:12.5px;font-weight:700;color:#9FAAF5;letter-spacing:.03em}
+.prompt pre{margin:0;white-space:pre-wrap;font-family:inherit;font-size:15px;line-height:1.7}
+.copy{border:none;background:#2C3150;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;flex:0 0 auto}
+.copy:hover{background:var(--accent)}
+.copy.done{background:var(--t1)}
+
+/* tabs for types */
+.typesec{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:8px}
+.typehead{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.typehead .big{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.typehead h2{margin:0}
+.typehead p{margin:4px 0 0;color:var(--sub)}
+.k1c{color:var(--t1)} .k2c{color:var(--t2)} .k3c{color:var(--t3)} .k4c{color:var(--t4)}
+.sub-h{font-size:15px;font-weight:800;margin:26px 0 10px;color:var(--ink)}
+.notes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.note{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FBFBFD}
+.note b{display:block;margin-bottom:4px}
+.note span{font-size:14.5px;color:var(--sub)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.flow div{background:var(--t4s);border-radius:12px;padding:14px}
+.flow b{color:var(--t4);font-size:13px}
+.flow p{margin:4px 0 0;font-size:14.5px}
+
+/* troubleshooting */
+.search{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px;margin-bottom:12px;background:#fff}
+.search:focus{outline:none;border-color:var(--accent)}
+.err{font-family:var(--mono);font-size:13.5px;color:var(--warn)}
+
+/* checklist */
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 16px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
+.chk input:checked + span{color:#9AA0B4;text-decoration:line-through}
+.chk .tag{margin:0 6px 0 0;vertical-align:1px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+/* builder */
+.builder{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+@media(max-width:820px){.builder{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+.field small{color:var(--sub);font-weight:400}
+.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.sticky{position:sticky;top:76px}
+
+footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:.85;pointer-events:auto}
+@media print{nav.toc,.copy,.totop{display:none}.hero{padding:24px 0}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">울산교육연구정보원 · 연구사를 위한 Apps Script 업무 경감 실습</div>
+    <h1>반복 업무 빼기,<br><span>학교 지원 채우기</span></h1>
+    <p>코드는 AI가 쓰고, 사람은 업무 설명·붙여 넣기·실행·배포만. 강의 중에 열어 두고 따라 하는 실습 안내 페이지</p>
+    <div class="stats">
+      <div class="stat"><b>0원</b><small>별도 예산 없이 구글 계정으로</small></div>
+      <div class="stat"><b>4가지</b><small>업무를 나누는 유형</small></div>
+      <div class="stat"><b>AI</b><small>코드 작성은 Gemini·Claude에게</small></div>
+    </div>
+    <div class="who">AX 내러티브 아키텍트 · 에세이 대표 윤명희</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="wrap">
+    <a href="#intro">Apps Script란</a>
+    <a href="#choose">유형 고르기</a>
+    <a href="#common">공통 준비</a>
+    <a href="#type1">유형 1</a>
+    <a href="#type2">유형 2</a>
+    <a href="#type3">유형 3</a>
+    <a href="#type4">유형 4</a>
+    <a href="#trouble">문제 해결</a>
+    <a href="#check">체크리스트</a>
+    <a href="#practice">오늘의 실습</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="sec-label">START</div>
+  <h2>Apps Script란</h2>
+  <p class="lead">구글 시트·문서·설문지·Gmail을 코드로 움직이게 하는 구글 도구. 내 반복 업무가 4가지 유형 중 무엇인지 먼저 정하기</p>
+
+  <h3 style="margin-top:8px">이런 반복 업무, 있지 않나요?</h3>
+  <div class="grid g3" style="margin-bottom:26px">
+    <div class="card"><h3>취합·집계</h3><p>학교별 회신, 신청자 명단, 만족도 결과를 파일마다 열어 복사·붙여넣기</p></div>
+    <div class="card"><h3>안내·독촉</h3><p>미제출 학교를 확인해 메일을 쓰고, 연수 일정 안내를 매번 새로 작성</p></div>
+    <div class="card"><h3>접수·확인</h3><p>연수 신청, 출석, 장비·공간 예약을 메일·전화·엑셀로 받아 다시 정리</p></div>
+  </div>
+
+  <h3>업무 경감 지도</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>연구사 업무</th><th>알맞은 유형</th><th>줄어드는 일</th></tr></thead>
+    <tbody>
+      <tr><td>미제출 학교·담당자 독촉</td><td><span class="tag c1">유형 1 자동화</span></td><td>명단 확인, 독촉 메일 작성</td></tr>
+      <tr><td>연수 만족도·평가 설문 제작</td><td><span class="tag c2">유형 2 설문지 제작</span></td><td>문항 입력, 정답·배점 설정</td></tr>
+      <tr><td>연수 일정·신청 안내 페이지</td><td><span class="tag c3">유형 3 보여 주는 웹페이지</span></td><td>안내문 수정, 재배포</td></tr>
+      <tr><td>연수 신청·출석·장비 예약 접수</td><td><span class="tag c4">유형 4 시트 연동 웹페이지</span></td><td>취합·집계, 중복 확인</td></tr>
+      <tr><td>학교 회신 취합·현황 보고</td><td><span class="tag c1">유형 1</span> <span class="tag c4">유형 4</span></td><td>파일 열어 복사, 현황표 갱신</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin-top:28px">4가지 유형</h3>
+  <div class="grid g4">
+    <a href="#type1" class="card typecard k1" style="text-decoration:none;color:inherit"><div class="num">01</div><h3>자동화</h3><p>화면 없이 정해진 때 저절로 실행</p><div class="ex">예: 미제출 학교 알림 메일</div></a>
+    <a href="#type2" class="card typecard k2" style="text-decoration:none;color:inherit"><div class="num">02</div><h3>설문지 제작</h3><p>문항 원문·목록으로 설문지를 한 번에 생성</p><div class="ex">예: 연수 만족도·평가 설문</div></a>
+    <a href="#type3" class="card typecard k3" style="text-decoration:none;color:inherit"><div class="num">03</div><h3>보여 주는 웹페이지</h3><p>Code.gs + index.html, 저장 없이 보여 주기만</p><div class="ex">예: 연수 일정·안내 페이지</div></a>
+    <a href="#type4" class="card typecard k4" style="text-decoration:none;color:inherit"><div class="num">04</div><h3>시트 연동 웹페이지</h3><p>입력 → 시트 저장 → 다시 읽기</p><div class="ex">예: 연수 신청·출석·장비 예약</div></a>
+  </div>
+  <div class="tip">필요한 파일 — 유형 1·2는 Code.gs 하나, 유형 3은 Code.gs + index.html, 유형 4는 여기에 구글 시트까지</div>
+</section>
+
+<!-- CHOOSER -->
+<section id="choose">
+  <div class="sec-label">TOOL</div>
+  <h2>유형 고르기</h2>
+  <p class="lead">두 가지 질문으로 결정. 내 업무를 떠올리며 눌러 보기</p>
+  <div class="chooser">
+    <div class="q">
+      <div class="qt">Q1. 사람이 보는 화면(웹페이지)이 필요한가?</div>
+      <div class="opts" data-q="screen">
+        <button class="opt" data-v="no">아니요, 화면 없음</button>
+        <button class="opt" data-v="yes">네, 화면 있음</button>
+      </div>
+    </div>
+    <div class="q hidden" id="q-once">
+      <div class="qt">Q2. 한 번 실행하면 끝나는가, 계속 반복되는가?</div>
+      <div class="opts" data-q="once">
+        <button class="opt" data-v="once">한 번 실행하면 끝 (예: 설문지 생성)</button>
+        <button class="opt" data-v="repeat">매일·매주, 수정·제출 때마다 저절로</button>
+      </div>
+    </div>
+    <div class="q hidden" id="q-save">
+      <div class="qt">Q2. 입력을 저장하고 다시 불러와야 하는가?</div>
+      <div class="opts" data-q="save">
+        <button class="opt" data-v="nosave">저장 필요 없음, 보여 주기만</button>
+        <button class="opt" data-v="save">저장·불러오기 필요</button>
+      </div>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+</section>
+
+<!-- COMMON -->
+<section id="common">
+  <div class="sec-label">PART 01</div>
+  <h2>공통 준비</h2>
+  <p class="lead">모든 유형에서 똑같이 하는 일</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag c1">유형 1·4에 적합</span>
+      <h3>편집기 열기 ① 시트에서 열기</h3>
+      <p>시트 메뉴 <span class="path">확장 프로그램 &gt; Apps Script</span> 클릭. 그 시트에 붙은 스크립트로 생성</p>
+      <div class="tip">시트 주소를 코드에 따로 적지 않아도 되는 방식</div>
+    </div>
+    <div class="card">
+      <span class="tag c2">유형 2·3에 적합</span>
+      <h3>편집기 열기 ② 새 프로젝트로 열기</h3>
+      <p><a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> 접속 → <b>새 프로젝트</b>. 시트와 상관없는 독립 스크립트로 생성</p>
+      <div class="tip">프로젝트 제목을 먼저 바꿔 두면 드라이브에서 찾기 쉬움</div>
+    </div>
+  </div>
+
+  <div class="sub-h">코드 붙여 넣고 실행</div>
+  <ol class="steps">
+    <li><b>기본 myFunction 코드 모두 삭제</b></li>
+    <li><b>AI가 준 코드 붙여 넣기 후 저장 (Ctrl+S)</b><span>저장하지 않으면 실행·배포에 반영되지 않음</span></li>
+    <li><b>함수 목록에서 실행할 함수 선택</b></li>
+    <li><b>▶ 실행 클릭</b></li>
+  </ol>
+
+  <div class="sub-h">권한 승인 (처음 실행할 때 한 번)</div>
+  <ol class="steps">
+    <li><b>승인 필요 창 → 권한 검토 → 내 계정 선택</b></li>
+    <li><b>확인하지 않은 앱 화면 → 왼쪽 아래 고급 → (프로젝트 이름)(으)로 이동(안전하지 않음)</b><span>내가 붙여 넣은 내 코드이므로 진행 가능. 같은 기관 계정끼리는 이 화면 없이 넘어가기도 함</span></li>
+    <li><b>권한 목록 확인 → 허용</b><span>승인 후 코드 실행 시작</span></li>
+  </ol>
+  <div class="warnbox">모르는 사람이 준 코드는 권한 목록을 꼭 확인</div>
+
+  <div class="sub-h">결과 확인</div>
+  <div class="grid g2">
+    <div class="card"><h3>실행 로그</h3><p>편집기 아래 실행 로그 확인. <b>실행 완료</b> = 성공, <b style="color:var(--warn)">빨간 글씨</b> = 오류 → 문구 그대로 AI에게 전달</p></div>
+    <div class="card"><h3>실행 기록</h3><p>왼쪽 메뉴 <b>실행</b>(목록 아이콘). 언제 실행됐는지, 성공·실패 확인. 트리거로 돈 기록도 여기서 확인</p></div>
+  </div>
+
+  <div class="sub-h">AI에게 부탁하는 틀 (모든 유형 공통)</div>
+  <div class="prompt">
+    <div class="ph"><span class="pl">공통 요청 틀</span><button class="copy">복사</button></div>
+<pre>Google Apps Script로 만들어 줘.
+- 유형: (자동화 / 설문지 제작 / 보여 주는 웹페이지 / 시트 연동 웹페이지)
+- 하는 일: (무엇을, 언제, 누구에게)
+- 사용하는 시트: (시트 탭 이름, 열 순서 예: A열 학교명, B열 담당자)
+- 파일별로(Code.gs, index.html) 코드 전체를 나눠서 보여 줘.
+- 코드를 처음 붙여 넣는 사람이 따라 할 수 있게 설치 순서도 번호로 알려 줘.</pre>
+  </div>
+  <p style="color:var(--sub);font-size:14.5px;margin-top:8px">빈칸을 직접 채우기 어렵다면 아래 <a href="#practice">오늘의 실습</a>의 요청문 만들기를 사용</p>
+</section>
+
+<!-- TYPE 1 -->
+<section id="type1">
+  <div class="typesec">
+    <div class="typehead"><div class="big k1c">01</div><div><div class="sec-label" style="color:var(--t1)">PART 02</div><h2>자동화</h2><p>화면 없이 저절로 도는 스크립트(트리거). 코드를 넣고 ‘언제 실행할지’만 등록하면 내 컴퓨터가 꺼져 있어도 구글 서버에서 동작</p></div></div>
+
+    <div class="grid g3">
+      <div class="card"><h3>아침 요약 메일</h3><p>매일 아침 시트의 오늘 할 일·미제출 학교 명단을 내 메일로 발송</p></div>
+      <div class="card"><h3>접수 알림</h3><p>연수 신청·회신이 들어오면 담당자에게 알림 메일 발송</p></div>
+      <div class="card"><h3>수정 기록</h3><p>현황표를 수정하면 옆 칸에 수정 시각 자동 기록</p></div>
+    </div>
+
+    <div class="sub-h">트리거 종류</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>이벤트 소스</th><th>언제 실행</th></tr></thead>
+      <tbody>
+        <tr><td><b>시간</b></td><td>특정 날짜·시간 / 분·시간·일·주·월 단위</td></tr>
+        <tr><td><b>스프레드시트</b></td><td>열 때, 수정 시, 변경 시, 양식 제출 시</td></tr>
+        <tr><td><b>설문지</b></td><td>열 때, 양식 제출 시</td></tr>
+        <tr><td><b>캘린더</b></td><td>일정이 바뀔 때</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="sub-h">트리거 등록</div>
+    <ol class="steps">
+      <li><b>코드 넣고 한 번 실행</b><span>시트 &gt; 확장 프로그램 &gt; Apps Script → 코드 붙여 넣기 → ▶ 실행으로 권한 승인. 먼저 직접 실행해서 결과가 맞는지 확인한 뒤 등록</span></li>
+      <li><b>왼쪽 시계 아이콘 ‘트리거’ → 오른쪽 아래 + 트리거 추가</b></li>
+      <li><b>시간 기반이라면</b><span>실행할 함수 선택 → 이벤트 소스: 시간 기반 → 유형: 일 단위 타이머 → 시간: 오전 8시~9시 → 저장. 9시로 정해도 9~10시 사이 어느 때 실행</span></li>
+      <li><b>시트 이벤트라면</b><span>이벤트 소스: 스프레드시트에서 → 유형: 열 때 / 수정 시 / 변경 시 / 양식 제출 시. 응답 알림은 ‘양식 제출 시’</span></li>
+      <li><b>등록 확인</b><span>트리거 목록에 함수 한 줄 표시. 같은 함수가 두 줄이면 하나 삭제. 정한 시각 이후 실행 메뉴에서 동작 확인</span></li>
+    </ol>
+    <div class="warnbox">두 번 등록하면 메일도 두 번 발송</div>
+
+    <div class="prompt">
+      <div class="ph"><span class="pl">유형 1 · 자동화 예시 (미제출 학교 확인)</span><button class="copy">복사</button></div>
+<pre>Google Apps Script로 자동화를 만들어 줘. 화면은 필요 없어.
+- '제출현황' 시트 탭: A열 제출일, B열 학교명, C열 담당자, D열 제출 여부(O/X)
+- 매일 아침 8시에 D열이 X인 학교 수와 명단을 내 메일로 보내 줘.
+- 트리거는 내가 화면에서 직접 등록할 거야.
+- 등록할 때 골라야 할 함수 이름과 설정값도 알려 줘.</pre>
+    </div>
+
+    <div class="sub-h">꼭 알아 둘 점</div>
+    <div class="notes">
+      <div class="note"><b>등록한 사람 계정으로 실행</b><span>메일도 등록한 사람 이름으로 발송. 다른 사람이 등록한 트리거는 내 화면에 안 보임 (담당자 교체 시 다시 등록)</span></div>
+      <div class="note"><b>onOpen · onEdit</b><span>이 이름의 함수는 등록 없이 자동 실행. 단, 메일 보내기처럼 권한이 필요한 일은 불가 → 트리거 등록</span></div>
+      <div class="note"><b>사용량 한도</b><span>한 번 실행 최대 6분, 하루 메일 발송 수 제한. 실패하면 구글이 알림 메일 발송</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPE 2 -->
+<section id="type2">
+  <div class="typesec">
+    <div class="typehead"><div class="big k2c">02</div><div><div class="sec-label" style="color:var(--t2)">PART 03</div><h2>설문지 제작</h2><p>▶ 실행 한 번으로 설문지 생성. 만들어진 설문지는 내 드라이브에 저장, 이후 수정은 설문지 화면에서</p></div></div>
+
+    <div class="grid g2">
+      <div class="card"><span class="tag c2">일회성 사전 조사</span><h3>문항 원문 통째로 주기</h3><p>한글·워드·메모에 있던 문항을 그대로 붙여 넣고 설문지 제작 코드 요청</p></div>
+      <div class="card"><span class="tag c2">연수별 만족도·평가</span><h3>시트 문항 목록 읽기</h3><p>열: 문항 | 유형 | 보기1~4 | 정답 | 배점. 문항만 바꿔 여러 번 만들 때</p></div>
+    </div>
+    <div class="tip">코드로 가능 — 객관식, 체크박스, 단답, 장문, 척도, 섹션, 퀴즈 정답·배점 / 불가 — 파일 업로드 문항</div>
+
+    <div class="sub-h">순서 (시트 문항 목록 방식)</div>
+    <ol class="steps">
+      <li><b>문항 시트 준비</b><span>시트에 ‘문항’ 탭 생성 → 첫 줄 머리글: 문항 | 유형 | 보기1~4 | 정답 | 배점. 유형 칸은 객관식·체크박스·단답처럼 정해 둔 말로 통일</span></li>
+      <li><b>시트에서 확장 프로그램 &gt; Apps Script</b><span>코드 붙여 넣고 저장</span></li>
+      <li><b>createForm 같은 함수 선택 후 ▶ 실행</b><span>실행 로그의 편집 링크 클릭. 로그가 없으면 드라이브 최근 문서함에서 찾기</span></li>
+      <li><b>다듬고 보내기</b><span>문항·정답·배점 확인 → 제목·테마·이미지는 설문지 화면에서 수정 → 응답 시트 연결 확인 후 대상자에게 발송</span></li>
+    </ol>
+
+    <div class="prompt">
+      <div class="ph"><span class="pl">유형 2 · 예시 A (시트 문항 읽기)</span><button class="copy">복사</button></div>
+<pre>Google Apps Script로 구글 설문지를 만드는 코드를 짜 줘.
+- 문항은 현재 시트의 '문항' 탭에 있어. 열: 문항 | 유형 | 보기1~4 | 정답 | 배점
+- 직무연수 이수 확인용 퀴즈 모드로 만들고 정답과 배점을 넣어 줘.
+- 응답은 같은 시트 파일에 저장되게 연결해 줘.
+- 만들고 나면 설문지 편집 링크와 응답 링크를 실행 로그에 찍어 줘.</pre>
+    </div>
+    <div class="prompt">
+      <div class="ph"><span class="pl">유형 2 · 예시 B (문항 원문 통째로 주기)</span><button class="copy">복사</button></div>
+<pre>Google Apps Script로 구글 설문지를 만드는 코드를 짜 줘. 문항은 아래 원문 그대로 사용해.
+- 설문 제목: 연수 만족도 조사
+- 문항 원문: (한글·워드·메모에 있던 문항을 여기에 통째로 붙여 넣기)
+- 객관식·체크박스·단답·장문·척도 중 문항 유형은 보기 모양을 보고 판단해 줘.
+- 판단이 애매한 문항은 코드 아래에 목록으로 알려 줘.
+- 만들고 나면 설문지 편집 링크와 응답 링크를 실행 로그에 찍어 줘.</pre>
+    </div>
+
+    <div class="sub-h">꼭 알아 둘 점</div>
+    <div class="notes">
+      <div class="note"><b>실행마다 새 설문지</b><span>▶를 여러 번 누르면 같은 설문지가 여러 개 생성. 필요 없는 것은 드라이브에서 삭제</span></div>
+      <div class="note"><b>보낸 뒤에는 화면에서 수정</b><span>다시 만들면 주소가 바뀜. 이미 보낸 설문지는 설문지 화면에서 고치기</span></div>
+      <div class="note"><b>유형 1과 함께 사용</b><span>양식 제출 시 트리거 연결 → 제출할 때마다 확인 메일, 점수·집계 정리</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPE 3 -->
+<section id="type3">
+  <div class="typesec">
+    <div class="typehead"><div class="big k3c">03</div><div><div class="sec-label" style="color:var(--t3)">PART 04</div><h2>보여 주는 웹페이지</h2><p>index.html + Code.gs, 입력은 받지 않는 페이지. 배포하면 /exec로 끝나는 주소 생성 → 공유하거나 구글 사이트에 삽입</p></div></div>
+
+    <div class="grid g3">
+      <div class="card"><h3>Code.gs</h3><p>doGet() 함수가 “주소로 들어오면 index 화면을 보여 줘”라고 연결</p></div>
+      <div class="card"><h3>index.html</h3><p>실제로 보이는 화면. 글, 버튼, 디자인, 간단한 동작</p></div>
+      <div class="card"><h3>왜 Apps Script?</h3><p>글·디자인만이면 사이트 코드 삽입으로 충분. 드라이브·캘린더 데이터를 보여 주거나 유형 4로 늘릴 때 유리</p></div>
+    </div>
+
+    <div class="sub-h">파일 만들기 → 배포</div>
+    <ol class="steps">
+      <li><b>script.google.com &gt; 새 프로젝트 → Code.gs에 코드 붙여 넣기</b></li>
+      <li><b>왼쪽 ‘파일’ 옆 + → HTML → 이름 index 입력</b><span>.html은 자동으로 붙음. index.html 코드 붙여 넣고 저장. 코드 속 <span class="path">createHtmlOutputFromFile('index')</span>와 이름이 같아야 함</span></li>
+      <li><b>오른쪽 위 배포 → 새 배포</b><span>처음 배포할 때만 새 배포 사용. 수정 반영은 ‘배포 관리’</span></li>
+      <li><b>유형 선택 옆 톱니바퀴 → 웹 앱</b><span>설명 칸에 버전 메모 입력</span></li>
+      <li><b>다음 사용자 인증 정보로 실행: 나 / 액세스 권한: 모든 사용자</b><span>원내 직원만 허용하려면 ‘기관 도메인 내 모든 사용자’. 기관 계정은 관리자 설정에 따라 ‘모든 사용자’ 항목이 없을 수 있음 — 학교 선생님이 열 페이지면 관리자에게 확인</span></li>
+      <li><b>배포 → 권한 승인 → 웹 앱 URL 복사</b><span>/exec로 끝나는 주소인지 확인</span></li>
+      <li><b>열어 보기</b><span>새 창·휴대폰에서 확인. 구글 사이트는 <span class="path">삽입 &gt; 삽입 &gt; URL</span>에 주소 붙여 넣기. 시크릿 창으로 열면 다른 사람에게 보이는 모습 확인 가능</span></li>
+    </ol>
+
+    <div class="card" style="margin-top:16px;border:2px solid var(--t3)">
+      <span class="tag c3">가장 많이 헷갈리는 부분</span>
+      <h3>수정 내용 반영</h3>
+      <p><b style="color:var(--ink)">저장만으로는 웹 주소에 반영 안 됨.</b> <span class="path">배포 &gt; 배포 관리 &gt; 연필 아이콘 &gt; 버전: 새 버전 &gt; 배포</span> → 주소는 그대로 유지</p>
+      <div class="warnbox">새 배포를 다시 누르면 주소가 바뀌어 기존 링크에 반영 안 됨</div>
+    </div>
+
+    <div class="prompt">
+      <div class="ph"><span class="pl">유형 3 · 보여 주는 웹페이지 예시</span><button class="copy">복사</button></div>
+<pre>Google Apps Script 웹 앱으로 페이지를 만들어 줘. 입력을 받거나 저장하지는 않아.
+- 내용: 8회차 연수 일정과 회차별 준비물을 카드로 보여 주는 페이지
+- 파일은 Code.gs와 index.html 두 개로 나눠 줘.
+- 휴대폰에서도 보기 좋게 만들어 줘.
+- 구글 사이트에 넣을 거라서 삽입해도 보이게 설정해 줘.
+- 배포 설정(실행 사용자, 액세스 권한)을 무엇으로 골라야 하는지도 알려 줘.</pre>
+    </div>
+
+    <div class="sub-h">꼭 알아 둘 점</div>
+    <div class="notes">
+      <div class="note"><b>파일 이름 일치</b><span>createHtmlOutputFromFile('index') → HTML 파일 이름도 index</span></div>
+      <div class="note"><b>외부 사이트 삽입</b><span>설정이 없으면 빈 화면. AI에게 “다른 사이트에 iframe으로 넣을 거야” 요청 → setXFrameOptionsMode 추가</span></div>
+      <div class="note"><b>/dev 주소 공유 금지</b><span>테스트 배포 주소는 편집 권한자만 열람. 공유는 항상 /exec 주소</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPE 4 -->
+<section id="type4">
+  <div class="typesec">
+    <div class="typehead"><div class="big k4c">04</div><div><div class="sec-label" style="color:var(--t4)">PART 05</div><h2>시트 연동 웹페이지</h2><p>입력 → 시트에 저장 → 다시 불러오기. 연수 신청, 출석 체크, 자료 제출, 장비·공간 예약이 모두 이 유형</p></div></div>
+
+    <div class="flow">
+      <div><b>01 입력</b><p>사용자가 웹페이지에서 입력 후 제출</p></div>
+      <div><b>02 호출</b><p>google.script.run으로 Code.gs 함수 호출</p></div>
+      <div><b>03 저장</b><p>Code.gs가 시트 맨 아래에 한 줄 추가</p></div>
+      <div><b>04 읽기</b><p>Code.gs가 시트를 읽어 페이지에 전달, 화면에 표시</p></div>
+    </div>
+
+    <div class="sub-h">누구 계정으로 실행할까</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>설정</th><th>시트 공유</th><th>방문자가 할 일</th><th>방문자 이메일 확인</th><th>알맞은 경우</th></tr></thead>
+      <tbody>
+        <tr><td><b>실행: 나</b> <span class="tag c4" style="margin:0">권장</span></td><td>필요 없음</td><td>없음, 바로 사용</td><td>불가 → 학교명·이름 입력</td><td>대부분의 연수·접수 도구</td></tr>
+        <tr><td><b>실행: 웹 앱에 액세스하는 사용자</b></td><td>방문자에게 권한 필요</td><td>로그인 + 권한 승인</td><td>가능</td><td>계정으로 제출자를 확인할 때</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tip">처음 만들 때는 ‘실행: 나’ 권장 — 방문자가 권한 승인 화면을 보지 않고, 시트를 공유할 필요도 없음</div>
+
+    <div class="sub-h">순서</div>
+    <ol class="steps">
+      <li><b>저장할 시트 준비</b><span>새 시트 생성, 탭 이름 기록 → 첫 줄 머리글: 제출시각 | 학교명 | 이름 | 내용 → 시트에서 확장 프로그램 &gt; Apps Script. 독립 스크립트라면 시트 주소의 /d/와 /edit 사이 ID를 AI에게 전달</span></li>
+      <li><b>코드 붙여 넣고 ▶ 실행으로 권한 먼저 승인</b></li>
+      <li><b>배포: 실행 나, 액세스 모든 사용자 → 웹 앱 주소에서 직접 입력해 보기</b></li>
+      <li><b>저장 확인</b><span>제출 후 시트에 새 줄 생성 확인, 열 순서가 머리글과 맞는지 확인. 테스트는 가상 학교명·이름 사용</span></li>
+      <li><b>불러오기 확인</b><span>학교명·이름 입력 → 내 기록만 표시, 다른 사람 기록이 보이지 않는지 확인. 수정 후에는 배포 관리 → 새 버전</span></li>
+    </ol>
+
+    <div class="prompt">
+      <div class="ph"><span class="pl">유형 4 · 시트 연동 웹페이지 예시</span><button class="copy">복사</button></div>
+<pre>Google Apps Script 웹 앱으로, 구글 시트에 저장하고 읽는 페이지를 만들어 줘.
+- 목적: 교원이 연수를 신청하고, 내 신청 내역을 다시 보는 페이지
+- 입력 칸: 학교명, 이름, 연수명, 문의 사항
+- 저장: 이 스크립트가 붙은 시트의 '신청' 탭. 열: 제출시각 | 학교명 | 이름 | 연수명 | 문의
+- 읽기: 학교명과 이름을 넣으면 그 사람의 신청만 보여 줘. 다른 사람 기록은 보이지 않게.
+- 정원이 차면 마감되고, 여러 명이 동시에 제출해도 줄이 꼬이지 않게 해 줘.
+- 파일은 Code.gs와 index.html로 나누고, 배포 설정과 설치 순서도 알려 줘.</pre>
+    </div>
+
+    <div class="sub-h">꼭 알아 둘 점</div>
+    <div class="notes">
+      <div class="note"><b>탭·열 바꾸면 코드도</b><span>코드는 탭 이름과 열 위치로 찾아감. 시트를 손보면 엉뚱한 칸에 저장되거나 오류</span></div>
+      <div class="note"><b>동시 제출 대비</b><span>신청 오픈 직후 여러 명이 한꺼번에 누르면 줄이 겹칠 수 있음 → AI에게 LockService 요청</span></div>
+      <div class="note"><b>개인정보 최소화</b><span>꼭 필요한 항목만 받고 시트 공유 범위 확인. 읽기 화면에 다른 사람 정보가 한꺼번에 보이지 않게</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TROUBLE -->
+<section id="trouble">
+  <div class="sec-label">PART 06</div>
+  <h2>문제 해결</h2>
+  <p class="lead">오류 문구나 증상을 검색창에 입력해 찾기</p>
+  <input class="search" id="tsearch" type="search" placeholder="예: doGet, 하얗게, 두 번, 6분, 모든 사용자">
+  <div class="tbl-wrap">
+  <table id="ttable">
+    <thead><tr><th style="width:32%">이런 일이 생기면</th><th style="width:30%">원인</th><th>이렇게 하기</th></tr></thead>
+    <tbody>
+      <tr><td><span class="err">Script function not found: doGet</span></td><td>Code.gs에 doGet 함수가 없음, 또는 저장 전에 배포함</td><td>Code.gs 확인 → 저장 → 새 버전 배포</td></tr>
+      <tr><td><span class="err">Cannot read properties of null</span></td><td>코드 속 시트 탭 이름과 실제 탭 이름이 다름</td><td>탭 이름 띄어쓰기까지 똑같이 맞추기. 오류 줄 번호를 AI에게 함께 전달</td></tr>
+      <tr><td>확인하지 않은 앱 경고</td><td>구글 검수를 받지 않은 내 코드</td><td>고급 → 이동 → 허용</td></tr>
+      <tr><td>고쳤는데 웹페이지 그대로</td><td>새 버전 배포를 안 함</td><td>배포 관리 → 연필 → 새 버전</td></tr>
+      <tr><td>웹 앱 주소가 바뀜</td><td>새 배포를 다시 누름</td><td>다음부터 배포 관리에서 수정</td></tr>
+      <tr><td>페이지가 하얗게 나옴</td><td>HTML 파일 이름 불일치 (또는 외부 사이트 삽입 설정 없음)</td><td>파일 이름을 index로 맞춤. 삽입용이면 setXFrameOptionsMode 추가 요청</td></tr>
+      <tr><td>다른 사람이 못 엶</td><td>액세스 ‘나만’, 또는 /dev 주소 공유</td><td>액세스 권한 변경, /exec 주소 공유</td></tr>
+      <tr><td>‘모든 사용자’ 항목이 없음</td><td>기관 관리자 설정</td><td>기관 도메인 내 사용자로 배포 또는 정보부서에 문의</td></tr>
+      <tr><td>트리거가 실행되지 않음</td><td>등록 안 함 또는 실행 중 오류</td><td>트리거 목록·실행 메뉴·실패 메일 확인</td></tr>
+      <tr><td>메일이 두 번씩 옴</td><td>같은 트리거가 두 개</td><td>트리거 목록에서 하나 삭제</td></tr>
+      <tr><td><span class="err">Exceeded maximum execution time</span></td><td>한 번 실행이 6분 초과</td><td>나눠서 처리하도록 AI에게 수정 요청</td></tr>
+      <tr><td>설문지가 여러 개 생김</td><td>▶ 실행을 여러 번 누름</td><td>필요 없는 설문지는 드라이브에서 삭제</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p id="tnone" class="hidden" style="color:var(--sub)">찾는 내용이 없으면 아래 방법으로 AI에게 물어보기</p>
+
+  <div class="sub-h" style="margin-top:30px">오류가 나면 AI에게 — 세 가지를 함께 전달</div>
+  <div class="grid g3">
+    <div class="card"><h3>① 오류 문구 전체</h3><p>빨간 글씨를 그대로 복사. 줄 번호 포함</p></div>
+    <div class="card"><h3>② 어느 단계에서</h3><p>실행할 때, 배포할 때, 웹페이지에서 제출할 때 등</p></div>
+    <div class="card"><h3>③ 지금 코드 전체</h3><p>Code.gs와 index.html 모두. 일부만 주면 엉뚱한 답이 나오기 쉬움</p></div>
+  </div>
+  <div class="prompt">
+    <div class="ph"><span class="pl">오류 질문 틀</span><button class="copy">복사</button></div>
+<pre>Apps Script에서 오류가 났어. 원인과 고친 코드 전체를 알려 줘.
+① 오류 문구: (빨간 글씨 그대로, 줄 번호 포함)
+② 오류가 난 단계: (실행할 때 / 배포할 때 / 웹페이지에서 제출할 때)
+③ 지금 코드 전체:
+[Code.gs]
+(붙여 넣기)
+[index.html]
+(있으면 붙여 넣기)</pre>
+  </div>
+
+  <div class="sub-h" style="margin-top:30px">기관에서 쓸 때 지킬 것</div>
+  <div class="notes">
+    <div class="note"><b>개인정보 최소화</b><span>교원 이름·연락처는 꼭 필요한 항목만 받기. 주민번호·NEIS 자료는 시트에 올리지 않기</span></div>
+    <div class="note"><b>파일·소유자 관리</b><span>시트·스크립트는 개인 드라이브가 아닌 공유드라이브·팀 폴더에. 인사이동 때 소유자를 새 담당자로 이전</span></div>
+    <div class="note"><b>인수인계 메모</b><span>시트 첫 탭에 무엇을·언제·누가 쓰는지 적어 두기. 트리거·배포 설정도 함께 기록</span></div>
+  </div>
+  <div class="warnbox">기관 정보보안 지침과 정보부서 안내를 먼저 확인하고 시작하기</div>
+</section>
+
+<!-- CHECK -->
+<section id="check">
+  <div class="sec-label">CHECK</div>
+  <h2>배포 전 체크리스트</h2>
+  <p class="lead">내 유형만 골라 보고 하나씩 체크. 체크 상태는 이 브라우저에 저장</p>
+  <div class="filter opts" id="cfilter">
+    <button class="opt sel" data-f="all">전체</button>
+    <button class="opt" data-f="1">유형 1</button>
+    <button class="opt" data-f="2">유형 2</button>
+    <button class="opt" data-f="3">유형 3</button>
+    <button class="opt" data-f="4">유형 4</button>
+  </div>
+  <div class="progress"><i id="cbar"></i></div>
+  <ul class="chk" id="clist">
+    <li data-t="1 2 3 4"><label><input type="checkbox" data-id="c0"><span>코드를 저장하고 편집기에서 한 번 실행해 권한 승인</span></label></li>
+    <li data-t="1"><label><input type="checkbox" data-id="c1"><span><span class="tag c1">유형 1</span>트리거 등록, 같은 트리거가 두 개인지 확인</span></label></li>
+    <li data-t="2"><label><input type="checkbox" data-id="c2"><span><span class="tag c2">유형 2</span>설문지가 한 개만 생성되고 응답 시트 연결</span></label></li>
+    <li data-t="3 4"><label><input type="checkbox" data-id="c3"><span><span class="tag c3">유형 3·4</span>HTML 파일 이름이 코드 속 이름과 같음</span></label></li>
+    <li data-t="3 4"><label><input type="checkbox" data-id="c4"><span><span class="tag c3">유형 3·4</span>실행 사용자·액세스 권한을 목적에 맞게 선택</span></label></li>
+    <li data-t="3 4"><label><input type="checkbox" data-id="c5"><span><span class="tag c3">유형 3·4</span>다른 계정이나 시크릿 창으로 /exec 주소 열어 봄</span></label></li>
+    <li data-t="4"><label><input type="checkbox" data-id="c6"><span><span class="tag c4">유형 4</span>제출 후 시트에 줄 생성, 다른 사람 정보는 안 보임</span></label></li>
+  </ul>
+  <button class="opt" id="creset" style="margin-top:12px;font-size:14px">체크 초기화</button>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice">
+  <div class="sec-label">PRACTICE</div>
+  <h2>오늘의 실습 · 내 업무 정하기</h2>
+  <p class="lead">우리 팀 반복 업무 하나를 골라 빈칸을 채우면 AI에게 보낼 요청문이 오른쪽에 완성</p>
+
+  <div class="builder">
+    <div class="card">
+      <div class="field"><label for="b-task">1. 줄이고 싶은 반복 업무</label><input id="b-task" placeholder="예: 미제출 학교에 매일 안내 메일 보내기"></div>
+      <div class="field"><label for="b-type">2. 유형 <small>— 모르겠다면 <a href="#choose">유형 고르기</a></small></label>
+        <select id="b-type">
+          <option value="">선택</option>
+          <option value="1">유형 1 · 자동화</option>
+          <option value="2">유형 2 · 설문지 제작</option>
+          <option value="3">유형 3 · 보여 주는 웹페이지</option>
+          <option value="4">유형 4 · 시트 연동 웹페이지</option>
+        </select>
+      </div>
+      <div class="field"><label for="b-what">하는 일 <small>— 무엇을, 언제, 누구에게</small></label><textarea id="b-what" placeholder="예: 매일 아침 8시에 D열이 X인 학교 수와 명단을 내 메일로 보내기"></textarea></div>
+      <div class="field"><label for="b-tab">3. 쓰는 시트 탭 이름</label><input id="b-tab" placeholder="예: 제출현황"></div>
+      <div class="field"><label for="b-cols">열 순서</label><input id="b-cols" placeholder="예: A열 제출일, B열 학교명, C열 담당자, D열 제출 여부(O/X)"></div>
+      <div class="field"><label for="b-extra">추가로 바라는 점 <small>(선택)</small></label><textarea id="b-extra" placeholder="예: 휴대폰에서도 보기 좋게 / 정원 30명이 차면 마감"></textarea></div>
+    </div>
+    <div>
+      <div class="sticky">
+        <div class="prompt" style="margin-top:0">
+          <div class="ph"><span class="pl">4. Gemini·Claude에 붙여 넣을 요청문</span><button class="copy" id="b-copy">복사</button></div>
+          <pre id="b-out"></pre>
+        </div>
+        <ol class="steps" style="margin-top:14px">
+          <li><b>요청문 복사 → Gemini 또는 Claude에 붙여 넣기</b></li>
+          <li><b>받은 코드 붙여 넣고 저장 → ▶ 실행</b><span>오류가 나면 문구 그대로 AI에게 전달 (<a href="#trouble">오류 질문 틀</a>)</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:var(--ink)">반복 업무 빼기, 학교 지원 채우기</b> — 연구사를 위한 Apps Script 업무 경감 실습<br>
+    울산교육연구정보원 · AX 내러티브 아키텍트 · 에세이 대표 윤명희 · <a href="https://www.esay.kr/" target="_blank" rel="noopener">esay.kr</a>
+  </div>
+</footer>
+
+<button class="totop" id="totop" aria-label="맨 위로">↑</button>
+
+<script>
+(function(){
+  // storage helpers
+  function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  // copy buttons
+  function copyText(t,btn){
+    var done=function(){btn.textContent='복사됨';btn.classList.add('done');setTimeout(function(){btn.textContent='복사';btn.classList.remove('done')},1500)};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done()})}else{fallback(t);done()}
+  }
+  function fallback(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+  document.querySelectorAll('.prompt .copy').forEach(function(b){
+    b.addEventListener('click',function(){copyText(b.closest('.prompt').querySelector('pre').textContent.trim(),b)})
+  });
+
+  // chooser
+  var state={};
+  var info={
+    1:{n:'유형 1 · 자동화',c:'c1',bg:'var(--t1s)',col:'var(--t1)',d:'화면 없이 정해진 때 저절로 실행. 매일·매주, 수정·제출 때마다',id:'#type1'},
+    2:{n:'유형 2 · 설문지 제작',c:'c2',bg:'var(--t2s)',col:'var(--t2)',d:'▶ 실행 한 번으로 설문지 생성. 한 번 실행하면 끝나는 작업',id:'#type2'},
+    3:{n:'유형 3 · 보여 주는 웹페이지',c:'c3',bg:'var(--t3s)',col:'var(--t3)',d:'Code.gs + index.html. 저장 없이 보여 주기만',id:'#type3'},
+    4:{n:'유형 4 · 시트 연동 웹페이지',c:'c4',bg:'var(--t4s)',col:'var(--t4)',d:'입력 → 시트 저장 → 다시 읽기',id:'#type4'}
+  };
+  var res=document.getElementById('result');
+  function showResult(t){
+    var i=info[t];
+    res.style.background=i.bg;res.style.color=i.col;
+    res.innerHTML='<div style="font-size:13px;font-weight:700">내 업무는</div><b>'+i.n+'</b><div style="color:var(--ink);margin-top:4px">'+i.d+'</div><a class="go" style="color:'+i.col+'" href="'+i.id+'">이 유형 따라 하기 →</a> &nbsp; <a class="go" style="color:'+i.col+'" href="#practice" data-settype="'+t+'">요청문 만들기 →</a>';
+    res.classList.add('show');
+    res.querySelector('[data-settype]').addEventListener('click',function(){document.getElementById('b-type').value=String(t);build()});
+  }
+  document.querySelectorAll('.chooser .opts').forEach(function(g){
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('.opt');if(!b)return;
+      g.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');
+      var q=g.dataset.q,v=b.dataset.v;state[q]=v;
+      if(q==='screen'){
+        document.getElementById('q-once').classList.toggle('hidden',v!=='no');
+        document.getElementById('q-save').classList.toggle('hidden',v!=='yes');
+        document.querySelectorAll('#q-once .opt,#q-save .opt').forEach(function(x){x.classList.remove('sel')});
+        res.classList.remove('show');return;
+      }
+      if(q==='once')showResult(v==='once'?2:1);
+      if(q==='save')showResult(v==='save'?4:3);
+    })
+  });
+
+  // troubleshooting search
+  var ts=document.getElementById('tsearch'),rows=document.querySelectorAll('#ttable tbody tr'),none=document.getElementById('tnone');
+  ts.addEventListener('input',function(){
+    var q=ts.value.trim().toLowerCase().replace(/\s+/g,''),n=0;
+    rows.forEach(function(r){var hit=!q||r.textContent.toLowerCase().replace(/\s+/g,'').indexOf(q)>-1;r.style.display=hit?'':'none';if(hit)n++});
+    none.classList.toggle('hidden',n>0);
+  });
+
+  // checklist
+  var boxes=document.querySelectorAll('#clist input'),bar=document.getElementById('cbar'),filt='all';
+  var saved={};try{saved=JSON.parse(sget('ulsan-as-check')||'{}')}catch(e){saved={}}
+  boxes.forEach(function(b){b.checked=!!saved[b.dataset.id];b.addEventListener('change',function(){saved[b.dataset.id]=b.checked;sset('ulsan-as-check',JSON.stringify(saved));prog()})});
+  function prog(){
+    var vis=[].filter.call(boxes,function(b){return b.closest('li').style.display!=='none'});
+    var c=vis.filter(function(b){return b.checked}).length;bar.style.width=(vis.length?c/vis.length*100:0)+'%';
+  }
+  document.getElementById('cfilter').addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b)return;filt=b.dataset.f;
+    this.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('sel',x===b)});
+    document.querySelectorAll('#clist li').forEach(function(li){li.style.display=(filt==='all'||li.dataset.t.split(' ').indexOf(filt)>-1)?'':'none'});
+    prog();
+  });
+  document.getElementById('creset').addEventListener('click',function(){saved={};sset('ulsan-as-check','{}');boxes.forEach(function(b){b.checked=false});prog()});
+  prog();
+
+  // prompt builder
+  var typeName={1:'자동화',2:'설문지 제작',3:'보여 주는 웹페이지',4:'시트 연동 웹페이지'};
+  var typeExtra={
+    1:['- 화면은 필요 없어.','- 트리거는 내가 화면에서 직접 등록할 거야. 등록할 때 골라야 할 함수 이름과 설정값도 알려 줘.'],
+    2:['- 응답은 시트에 저장되게 연결해 줘.','- 만들고 나면 설문지 편집 링크와 응답 링크를 실행 로그에 찍어 줘.'],
+    3:['- 입력을 받거나 저장하지는 않아.','- 휴대폰에서도 보기 좋게 만들어 줘.','- 배포 설정(실행 사용자, 액세스 권한)을 무엇으로 골라야 하는지도 알려 줘.'],
+    4:['- 읽을 때는 본인 기록만 보이고 다른 사람 기록은 보이지 않게 해 줘.','- 여러 명이 동시에 제출해도 줄이 꼬이지 않게(LockService) 해 줘.','- 배포 설정(실행 사용자, 액세스 권한)을 무엇으로 골라야 하는지도 알려 줘.']
+  };
+  var ids=['b-task','b-type','b-what','b-tab','b-cols','b-extra'];
+  function v(id){return document.getElementById(id).value.trim()}
+  function build(){
+    var t=v('b-type'),L=[];
+    L.push('Google Apps Script로 만들어 줘.');
+    if(v('b-task'))L.push('- 줄이고 싶은 업무: '+v('b-task'));
+    L.push('- 유형: '+(t?typeName[t]:'(자동화 / 설문지 제작 / 보여 주는 웹페이지 / 시트 연동 웹페이지)'));
+    L.push('- 하는 일: '+(v('b-what')||'(무엇을, 언제, 누구에게)'));
+    var sheet=[];if(v('b-tab'))sheet.push("'"+v('b-tab')+"' 탭");if(v('b-cols'))sheet.push('열: '+v('b-cols'));
+    if(t!=='3')L.push('- 사용하는 시트: '+(sheet.length?sheet.join(', '):'(시트 탭 이름, 열 순서 예: A열 학교명, B열 담당자)'));
+    if(t&&typeExtra[t])L=L.concat(typeExtra[t]);
+    if(v('b-extra'))v('b-extra').split('\n').forEach(function(x){x=x.trim();if(x)L.push('- '+x.replace(/^[-·•]\s*/,''))});
+    L.push(t==='3'||t==='4'?'- 파일은 Code.gs와 index.html로 나눠서 코드 전체를 보여 줘.':'- 파일별로(Code.gs, index.html) 코드 전체를 나눠서 보여 줘.');
+    L.push('- 코드를 처음 붙여 넣는 사람이 따라 할 수 있게 설치 순서도 번호로 알려 줘.');
+    document.getElementById('b-out').textContent=L.join('\n');
+    var d={};ids.forEach(function(i){d[i]=document.getElementById(i).value});sset('ulsan-as-builder',JSON.stringify(d));
+  }
+  try{var d=JSON.parse(sget('ulsan-as-builder')||'{}');ids.forEach(function(i){if(d[i])document.getElementById(i).value=d[i]})}catch(e){}
+  ids.forEach(function(i){document.getElementById(i).addEventListener('input',build);document.getElementById(i).addEventListener('change',build)});
+  build();
+
+  // nav highlight + to top
+  var links=document.querySelectorAll('nav.toc a'),secs=[].map.call(links,function(a){return document.querySelector(a.getAttribute('href'))});
+  var top=document.getElementById('totop');
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY+90,cur=-1;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+    top.classList.toggle('show',window.scrollY>600);
+  },{passive:true});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+})();
+</script>
+</body>
+</html>
