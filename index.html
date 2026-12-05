@@ -163,6 +163,9 @@ body:not(.is-home) .hero{display:none}
 .crumb{display:inline-block;font-size:14px;font-weight:700;text-decoration:none;color:var(--sub);margin-bottom:6px}
 .crumb:hover{color:var(--accent-ink)}
 nav.toc a.home-link{color:var(--ink)}
+.codewrap{margin-top:6px}
+.codewrap summary{cursor:pointer;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:10px;padding:11px 14px}
+.prompt pre.code{font-family:var(--mono);font-size:13px;line-height:1.55;max-height:520px;overflow:auto;white-space:pre}
 footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 .totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .totop.show{opacity:.85;pointer-events:auto}
@@ -198,6 +201,7 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
     <a href="#trouble">문제 해결</a>
     <a href="#check">체크리스트</a>
     <a href="#practice">오늘의 실습</a>
+    <a href="#bonus">보너스</a>
   </div>
 </nav>
 
@@ -226,6 +230,10 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
     <a href="#trouble"><div class="n">PART 06</div><b>문제 해결</b><span>오류 검색, 오류 질문 틀, 기관에서 지킬 것</span></a>
     <a href="#check"><div class="n">CHECK</div><b>배포 전 체크리스트</b><span>유형별로 체크</span></a>
     <a href="#practice"><div class="n">PRACTICE</div><b>오늘의 실습</b><span>빈칸 채우면 AI 요청문 완성</span></a>
+  </div>
+  <div class="hub-group">보너스</div>
+  <div class="hub">
+    <a href="#bonus"><div class="n">BONUS · 외부 API</div><b>지식카드</b><span>위키백과 API + Gemini API로 용어 요약·쉬운 설명 자동 채우기</span></a>
   </div>
 </section>
 
@@ -663,6 +671,343 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
   </div>
 </section>
 
+<!-- BONUS -->
+<section id="bonus">
+  <div class="typesec">
+    <div class="typehead"><div class="big" style="color:var(--accent)">+</div><div><div class="sec-label">BONUS</div><h2>외부 API 연결 · 지식카드</h2><p>Apps Script는 구글 도구 바깥의 서비스도 불러 쓸 수 있음. 시트 A열에 용어를 적고 메뉴 두 번이면 위키백과 요약과 선생님용 쉬운 설명이 옆 칸에 채워지는 ‘지식카드’</p></div></div>
+
+    <div class="grid g2">
+      <div class="card"><span class="tag c1">1단계 · 키 필요 없음</span><h3>위키백과 요약 채우기</h3><p>A열 검색어 → B열 위키백과 요약, C열 출처 링크. 한국어 위키백과 요약 API 사용</p></div>
+      <div class="card"><span class="tag c4">2단계 · API 키 필요</span><h3>Gemini로 쉬운 설명</h3><p>B열 요약 → D열 쉬운 설명 3문장. Gemini API(무료 키) 사용. “요약에 없는 내용은 덧붙이지 마”로 근거 고정</p></div>
+    </div>
+
+    <div class="sub-h">완성된 시트 모습</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>A 검색어</th><th>B 위키백과 요약</th><th>C 출처 링크</th><th>D 쉬운 설명</th><th>E 처리 날짜</th></tr></thead>
+      <tbody><tr><td>메타인지</td><td>(위키백과 첫 문단)</td><td>ko.wikipedia.org/wiki/메타인지</td><td>(Gemini가 쓴 3문장)</td><td>자동 기록</td></tr></tbody>
+    </table></div>
+
+    <div class="sub-h">연구사 업무에 쓰면</div>
+    <div class="notes">
+      <div class="note"><b>연수 자료 용어 풀이</b><span>연수 교재에 들어갈 교육 용어 목록을 A열에 적고 한 번에 요약·풀이 초안 만들기</span></div>
+      <div class="note"><b>학교 안내문 부록</b><span>정책·사업 안내문에 붙일 용어 설명을 출처 링크와 함께 정리</span></div>
+      <div class="note"><b>외부 API 감 잡기</b><span>“주소로 요청 → JSON 받기 → 시트에 쓰기” 흐름을 익히면 공공데이터 API 등에도 같은 방식 적용</span></div>
+    </div>
+
+    <div class="sub-h">준비하기</div>
+    <ol class="steps">
+      <li><b>새 구글 시트 만들기</b><span>파일 이름 예: 지식카드 실습</span></li>
+      <li><b>확장 프로그램 &gt; Apps Script</b><span>Code.gs 내용을 모두 지우고 아래 <a href="#bonus-code">전체 코드</a>를 붙여 넣은 뒤 저장(Ctrl+S)</span></li>
+      <li><b>시트 새로고침 → 위쪽에 ‘지식카드’ 메뉴 확인</b></li>
+      <li><b>지식카드 → 시트 처음 만들기</b><span>처음엔 권한 승인 창이 뜸 (<a href="#common">공통 준비</a>의 권한 승인과 같음). 예시 검색어 3개가 든 ‘지식카드’ 시트 생성</span></li>
+    </ol>
+
+    <div class="sub-h">1단계 · 위키백과 요약 (키 필요 없음)</div>
+    <p style="color:var(--sub);margin:0 0 10px">API는 다른 서비스에 “이것 좀 주세요”라고 부탁하는 주소. 아래 주소를 브라우저 주소창에 넣으면 위키백과가 돌려주는 JSON을 바로 볼 수 있음</p>
+    <div class="prompt" style="margin-top:0">
+      <div class="ph"><span class="pl">위키백과 요약 API 주소 예시</span><button class="copy">복사</button></div>
+<pre>https://ko.wikipedia.org/api/rest_v1/page/summary/메타인지</pre>
+    </div>
+    <ol class="steps" style="margin-top:12px">
+      <li><b>편집기 함수 목록에서 testWiki 선택 → ▶ 실행</b><span>실행 로그에 { ok: true, text: '…', link: 'https://ko.wikipedia.org/wiki/…' }가 나오면 성공</span></li>
+      <li><b>시트 A열에 검색어 추가</b><span>내 업무의 교육 용어 3~5개면 충분</span></li>
+      <li><b>지식카드 → ① 위키백과 요약 채우기</b><span>한 줄에 1초씩 채워지고, 끝나면 “○개 채움, ○개 실패” 알림</span></li>
+      <li><b>B열에 “뜻이 여러 개예요”가 나오면</b><span>C열 링크에서 원하는 문서 제목을 골라 A열을 고치고 B열을 비운 뒤 ① 다시 누르기</span></li>
+    </ol>
+    <div class="tip">위키백과 내용은 CC BY-SA 라이선스. 다른 곳에 옮겨 쓸 때는 C열 출처 링크를 함께 밝히기</div>
+
+    <div class="sub-h">2단계 · Gemini로 쉬운 설명 (API 키 필요)</div>
+    <div class="grid g2">
+      <div class="card"><h3>① 키 만들기 (각자)</h3><p><a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> 접속 → <b>Get API key</b> → <b>API 키 만들기</b> → 복사. 키는 비밀번호와 같아서 메신저·문서에 붙여 넣지 않기</p></div>
+      <div class="card"><h3>② 스크립트 속성에 넣기</h3><p>편집기 왼쪽 톱니바퀴 <b>프로젝트 설정</b> → 맨 아래 <b>스크립트 속성 추가</b> → 속성 <span class="path">GEMINI_API_KEY</span>, 값: 복사한 키 → 저장</p></div>
+    </div>
+    <div class="tip">코드에 키를 직접 쓰면 시트를 공유할 때 키도 함께 보임. 그래서 스크립트 속성에 따로 보관</div>
+    <ol class="steps" style="margin-top:12px">
+      <li><b>편집기에서 testGemini 선택 → ▶ 실행</b><span>로그에 { ok: true, text: '…' }가 나오면 키 동작 확인</span></li>
+      <li><b>지식카드 → ② 쉬운 설명 만들기</b><span>B열 요약이 있고 D열이 빈 행만 채움</span></li>
+      <li><b>D열 설명을 B열 요약과 나란히 읽기</b><span>요약에 없는 내용이 들어갔는지 확인. AI 결과는 사람이 검토</span></li>
+    </ol>
+    <div class="warnbox">무료 API 키는 <b>gemini-3.5-flash-lite</b> 모델만 동작. 코드 맨 위 MODEL 값이 이 이름인지 확인</div>
+
+    <div class="sub-h">한 걸음 더: 지시문 바꿔 보기</div>
+    <p style="color:var(--sub);margin:0">코드의 buildPrompt_ 함수 안 문장이 Gemini에 보내는 지시문. “3문장으로 설명”을 “연수 확인 퀴즈 1문항과 정답”으로 바꾸고, D열을 비운 뒤 ②를 다시 눌러 보기</p>
+    <div class="notes" style="margin-top:12px">
+      <div class="note"><b>유형 1과 합치기</b><span>시트 수정 시 트리거를 걸면 A열에 적자마자 자동으로 채움</span></div>
+      <div class="note"><b>유형 3·4로 늘리기</b><span>웹 앱으로 배포하면 검색창이 있는 용어 사전 페이지로 변신</span></div>
+    </div>
+
+    <div class="sub-h" id="bonus-code">전체 코드 (Code.gs)</div>
+    <details class="codewrap">
+      <summary>코드 펼치기 · 복사</summary>
+      <div class="prompt">
+        <div class="ph"><span class="pl">Code.gs · 통째로 붙여 넣기</span><button class="copy">복사</button></div>
+<pre class="code">/**
+ * 지식카드 — 위키백과 API + Gemini API 실습
+ *
+ * 1단계: A열 검색어 → 한국어 위키백과 요약(B열)과 출처 링크(C열)  ※ 키 필요 없음
+ * 2단계: B열 요약 → Gemini가 만든 선생님용 쉬운 설명(D열)        ※ Gemini API 키 필요
+ *
+ * 시트 이름: 지식카드
+ * 1행 제목: A 검색어 | B 위키백과 요약 | C 출처 링크 | D 쉬운 설명 | E 처리 날짜
+ */
+
+// ===== 설정 =====
+const SHEET_NAME = &#x27;지식카드&#x27;;
+// 무료 API 키로 쓸 수 있는 모델. 유료 키라면 &#x27;gemini-3.8-flash&#x27; 등으로 바꿔도 됩니다.
+const MODEL = &#x27;gemini-3.5-flash-lite&#x27;;
+const WAIT_MS = 1000; // 행마다 쉬는 시간(1초)
+const COL = { WORD: 1, SUMMARY: 2, LINK: 3, EASY: 4, DATE: 5 };
+
+// ===== 메뉴 =====
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu(&#x27;지식카드&#x27;)
+    .addItem(&#x27;① 위키백과 요약 채우기&#x27;, &#x27;fillWikiSummaries&#x27;)
+    .addItem(&#x27;② 쉬운 설명 만들기&#x27;, &#x27;fillEasyExplanations&#x27;)
+    .addSeparator()
+    .addItem(&#x27;시트 처음 만들기&#x27;, &#x27;setupSheet&#x27;)
+    .addToUi();
+}
+
+// 시트와 제목 줄을 만들어 줍니다. (이미 있으면 제목 줄만 확인)
+function setupSheet() {
+  const ss = SpreadsheetApp.getActive();
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  sheet.getRange(1, 1, 1, 5)
+    .setValues([[&#x27;검색어&#x27;, &#x27;위키백과 요약&#x27;, &#x27;출처 링크&#x27;, &#x27;쉬운 설명&#x27;, &#x27;처리 날짜&#x27;]])
+    .setFontWeight(&#x27;bold&#x27;)
+    .setBackground(&#x27;#EEF0FC&#x27;);
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidth(COL.SUMMARY, 360);
+  sheet.setColumnWidth(COL.EASY, 360);
+  sheet.getRange(&#x27;B:B&#x27;).setWrap(true);
+  sheet.getRange(&#x27;D:D&#x27;).setWrap(true);
+  if (sheet.getLastRow() &lt; 2) {
+    sheet.getRange(2, 1, 3, 1).setValues([[&#x27;메타인지&#x27;], [&#x27;형성평가&#x27;], [&#x27;거꾸로 교실&#x27;]]);
+  }
+  toast_(&#x27;지식카드 시트를 준비했어요. A열에 검색어를 적어 보세요.&#x27;);
+}
+
+// =====================================================
+// 1단계 · 위키백과 요약 (키 필요 없음)
+// =====================================================
+
+function fillWikiSummaries() {
+  const sheet = getSheet_();
+  if (!sheet) return;
+  const rows = sheet.getLastRow();
+  if (rows &lt; 2) { toast_(&#x27;A열 2행부터 검색어를 적어 주세요.&#x27;); return; }
+
+  const data = sheet.getRange(2, 1, rows - 1, 5).getValues();
+  let done = 0, fail = 0;
+
+  data.forEach((row, i) =&gt; {
+    const word = String(row[COL.WORD - 1]).trim();
+    const summary = String(row[COL.SUMMARY - 1]).trim();
+    if (!word || summary) return; // 검색어가 없거나 이미 채운 행은 건너뜀
+
+    const r = i + 2;
+    const result = getWikiSummary_(word);
+    sheet.getRange(r, COL.SUMMARY).setValue(result.text);
+    sheet.getRange(r, COL.LINK).setValue(result.link);
+    sheet.getRange(r, COL.DATE).setValue(new Date());
+    result.ok ? done++ : fail++;
+    SpreadsheetApp.flush();
+    Utilities.sleep(WAIT_MS);
+  });
+
+  toast_(`위키백과 요약: ${done}개 채움, ${fail}개 실패`);
+}
+
+/**
+ * 검색어 하나의 위키백과 요약을 가져옵니다.
+ * 돌려주는 값: { ok: 성공 여부, text: B열에 넣을 글, link: C열에 넣을 주소 }
+ */
+function getWikiSummary_(word) {
+  const title = encodeURIComponent(word.replace(/\s+/g, &#x27;_&#x27;));
+  const url = &#x27;https://ko.wikipedia.org/api/rest_v1/page/summary/&#x27; + title;
+
+  try {
+    const res = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true, // 오류가 나도 멈추지 않고 응답을 받아 봄
+      headers: {
+        // 위키백과는 누가 부르는지 알려 달라고 요청합니다.
+        &#x27;Api-User-Agent&#x27;: &#x27;AX-Practice/1.0 (Apps Script class practice)&#x27;
+      }
+    });
+    const code = res.getResponseCode();
+    const body = res.getContentText();
+
+    if (code === 404) return { ok: false, text: &#x27;위키백과에 없음&#x27;, link: &#x27;&#x27; };
+    if (code !== 200) {
+      console.log(`[위키백과 오류] ${word} / 코드 ${code} / ${body.slice(0, 200)}`);
+      return { ok: false, text: &#x27;오류&#x27;, link: &#x27;&#x27; };
+    }
+
+    const json = JSON.parse(body);
+    if (json.type === &#x27;disambiguation&#x27;) {
+      return { ok: false, text: &#x27;뜻이 여러 개예요. 더 구체적으로 적어 주세요&#x27;, link: pageUrl_(json) };
+    }
+    return { ok: true, text: json.extract || &#x27;(요약 없음)&#x27;, link: pageUrl_(json) };
+
+  } catch (e) {
+    console.log(`[위키백과 오류] ${word} / ${e}`);
+    return { ok: false, text: &#x27;오류&#x27;, link: &#x27;&#x27; };
+  }
+}
+
+function pageUrl_(json) {
+  return (json.content_urls &amp;&amp; json.content_urls.desktop &amp;&amp; json.content_urls.desktop.page) || &#x27;&#x27;;
+}
+
+// =====================================================
+// 2단계 · Gemini로 쉬운 설명 (API 키 필요)
+// =====================================================
+
+function fillEasyExplanations() {
+  const key = getGeminiKey_();
+  if (!key) return;
+  const sheet = getSheet_();
+  if (!sheet) return;
+  const rows = sheet.getLastRow();
+  if (rows &lt; 2) { toast_(&#x27;먼저 ① 위키백과 요약 채우기를 눌러 주세요.&#x27;); return; }
+
+  const data = sheet.getRange(2, 1, rows - 1, 5).getValues();
+  let done = 0, fail = 0;
+
+  for (let i = 0; i &lt; data.length; i++) {
+    const row = data[i];
+    const word = String(row[COL.WORD - 1]).trim();
+    const summary = String(row[COL.SUMMARY - 1]).trim();
+    const easy = String(row[COL.EASY - 1]).trim();
+    if (!word || !summary || easy || !isRealSummary_(summary)) continue;
+
+    const r = i + 2;
+    const result = askGemini_(key, buildPrompt_(word, summary));
+
+    if (result.limit) { // 한도 초과면 여기서 멈춤
+      toast_(`잠시 후 다시 눌러 주세요. (한도 초과) ${done}개는 채웠어요.`);
+      return;
+    }
+    sheet.getRange(r, COL.EASY).setValue(result.text);
+    sheet.getRange(r, COL.DATE).setValue(new Date());
+    result.ok ? done++ : fail++;
+    SpreadsheetApp.flush();
+    Utilities.sleep(WAIT_MS);
+  }
+
+  toast_(`쉬운 설명: ${done}개 채움, ${fail}개 실패`);
+}
+
+// 위키백과 단계에서 실패한 행에는 Gemini를 부르지 않습니다.
+function isRealSummary_(text) {
+  return ![&#x27;위키백과에 없음&#x27;, &#x27;오류&#x27;, &#x27;(요약 없음)&#x27;].includes(text) &amp;&amp; !text.startsWith(&#x27;뜻이 여러 개예요&#x27;);
+}
+
+function buildPrompt_(word, summary) {
+  return [
+    &#x27;너는 교사 연수 자료를 쓰는 교육연구사야.&#x27;,
+    `아래 [요약]만 근거로 삼아 &quot;${word}&quot;을(를) 학교 선생님이 바로 이해하도록 3문장으로 설명해 줘.`,
+    &#x27;요약에 없는 내용은 덧붙이지 마. 어려운 한자어는 쉬운 말로 풀어 써.&#x27;,
+    &#x27;설명만 쓰고 머리말이나 인사는 쓰지 마.&#x27;,
+    &#x27;&#x27;,
+    &#x27;[요약]&#x27;,
+    summary
+  ].join(&#x27;\n&#x27;);
+}
+
+/**
+ * Gemini에 글을 보내고 답을 받습니다.
+ * 돌려주는 값: { ok, text, limit(한도 초과 여부) }
+ */
+function askGemini_(key, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+  try {
+    const res = UrlFetchApp.fetch(url, {
+      method: &#x27;post&#x27;,
+      contentType: &#x27;application/json&#x27;,
+      headers: { &#x27;x-goog-api-key&#x27;: key },
+      payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      muteHttpExceptions: true
+    });
+    const code = res.getResponseCode();
+    const body = res.getContentText();
+
+    if (code === 429) return { ok: false, text: &#x27;&#x27;, limit: true };
+    if (code !== 200) {
+      console.log(`[Gemini 오류] 코드 ${code} / ${body.slice(0, 300)}`);
+      return { ok: false, text: &#x27;오류&#x27;, limit: false };
+    }
+
+    const json = JSON.parse(body);
+    const parts = (json.candidates &amp;&amp; json.candidates[0] &amp;&amp;
+                   json.candidates[0].content &amp;&amp; json.candidates[0].content.parts) || [];
+    const text = parts.filter(p =&gt; p.text &amp;&amp; !p.thought).map(p =&gt; p.text).join(&#x27;&#x27;).trim();
+    return { ok: !!text, text: text || &#x27;오류&#x27;, limit: false };
+
+  } catch (e) {
+    console.log(`[Gemini 오류] ${e}`);
+    return { ok: false, text: &#x27;오류&#x27;, limit: false };
+  }
+}
+
+function getGeminiKey_() {
+  const key = PropertiesService.getScriptProperties().getProperty(&#x27;GEMINI_API_KEY&#x27;);
+  if (!key) {
+    SpreadsheetApp.getUi().alert(&#x27;프로젝트 설정 → 스크립트 속성에 GEMINI_API_KEY를 넣어 주세요.&#x27;);
+    return null;
+  }
+  return key;
+}
+
+// =====================================================
+// 시험용 함수 (편집기에서 골라 ▶ 실행, 결과는 실행 로그에)
+// =====================================================
+
+function testWiki() {
+  const r = getWikiSummary_(&#x27;메타인지&#x27;);
+  console.log(r);
+}
+
+function testGemini() {
+  const key = PropertiesService.getScriptProperties().getProperty(&#x27;GEMINI_API_KEY&#x27;);
+  if (!key) { console.log(&#x27;스크립트 속성에 GEMINI_API_KEY가 없어요.&#x27;); return; }
+  const r = askGemini_(key, &#x27;형성평가가 무엇인지 한 문장으로 설명해 줘.&#x27;);
+  console.log(r);
+}
+
+// ===== 공통 =====
+function getSheet_() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert(`&#x27;${SHEET_NAME}&#x27; 시트가 없어요. 메뉴 → 시트 처음 만들기를 눌러 주세요.`);
+  }
+  return sheet;
+}
+
+function toast_(msg) {
+  SpreadsheetApp.getActive().toast(msg, &#x27;지식카드&#x27;, 6);
+}
+</pre>
+      </div>
+    </details>
+
+    <div class="sub-h">자주 생기는 문제</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:34%">이런 일이 생기면</th><th style="width:30%">원인</th><th>이렇게 하기</th></tr></thead>
+      <tbody>
+        <tr><td>‘지식카드’ 메뉴가 안 보임</td><td>코드 저장 전에 시트를 열었음</td><td>편집기에서 저장 후 시트 새로고침</td></tr>
+        <tr><td>B열에 “위키백과에 없음”</td><td>문서 제목과 검색어가 다름</td><td>위키백과에서 직접 검색해 문서 제목 그대로 적기</td></tr>
+        <tr><td>“스크립트 속성에 GEMINI_API_KEY를 넣어 주세요”</td><td>키가 없거나 속성 이름 오타</td><td>속성 이름을 대문자 GEMINI_API_KEY 그대로 확인</td></tr>
+        <tr><td>D열에 “오류”, 로그에 400·403</td><td>키가 잘못 복사됨 (앞뒤 공백 등)</td><td>AI Studio에서 키를 다시 복사해 속성 값 바꾸기</td></tr>
+        <tr><td>D열에 “오류”, 로그에 404</td><td>MODEL 이름이 무료 키로 쓸 수 없는 모델</td><td>MODEL을 gemini-3.5-flash-lite로</td></tr>
+        <tr><td>“잠시 후 다시 눌러 주세요 (한도 초과)”</td><td>1분·하루 사용 한도 초과</td><td>1분 뒤 다시 누르기. 하루 한도는 한국 시간 오후 4~5시쯤 초기화</td></tr>
+        <tr><td>실행 중 “시간 초과”</td><td>한 번 실행은 약 6분까지</td><td>한 번에 30개 이하로. 채운 행은 건너뛰므로 다시 누르면 이어서 채움</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -777,8 +1122,8 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
   build();
 
   // page router
-  var order=['home','intro','choose','common','type1','type2','type3','type4','trouble','check','practice'];
-  var title={home:'처음',intro:'Apps Script란',choose:'유형 고르기',common:'공통 준비',type1:'유형 1 · 자동화',type2:'유형 2 · 설문지 제작',type3:'유형 3 · 보여 주는 웹페이지',type4:'유형 4 · 시트 연동 웹페이지',trouble:'문제 해결',check:'배포 전 체크리스트',practice:'오늘의 실습'};
+  var order=['home','intro','choose','common','type1','type2','type3','type4','trouble','check','practice','bonus'];
+  var title={home:'처음',intro:'Apps Script란',choose:'유형 고르기',common:'공통 준비',type1:'유형 1 · 자동화',type2:'유형 2 · 설문지 제작',type3:'유형 3 · 보여 주는 웹페이지',type4:'유형 4 · 시트 연동 웹페이지',trouble:'문제 해결',check:'배포 전 체크리스트',practice:'오늘의 실습',bonus:'보너스 · 지식카드'};
   order.forEach(function(id,i){
     if(id==='home')return;
     var sec=document.getElementById(id);
@@ -793,12 +1138,13 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
   var links=document.querySelectorAll('nav.toc a');
   function route(){
     var id=(location.hash||'#home').slice(1);
+    if(id==='bonus-code'){id='bonus';}
     if(order.indexOf(id)<0)id='home';
     order.forEach(function(x){document.getElementById(x).classList.toggle('active',x===id)});
     document.body.classList.toggle('is-home',id==='home');
     links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})});
     document.title=(id==='home'?'':title[id]+' · ')+'반복 업무 빼기, 학교 지원 채우기';
-    window.scrollTo(0,0);
+    if(location.hash==='#bonus-code'){var bc=document.getElementById('bonus-code');bc.nextElementSibling.open=true;bc.scrollIntoView();}else window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);
   route();
