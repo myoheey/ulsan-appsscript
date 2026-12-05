@@ -166,6 +166,10 @@ nav.toc a.home-link{color:var(--ink)}
 .codewrap{margin-top:6px}
 .codewrap summary{cursor:pointer;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:10px;padding:11px 14px}
 .prompt pre.code{font-family:var(--mono);font-size:13px;line-height:1.55;max-height:520px;overflow:auto;white-space:pre}
+.deck{margin-bottom:6px}
+.deck-frame{position:relative;width:100%;aspect-ratio:16/9;background:#E9ECF4;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.deck-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.deck-open{display:inline-block;margin-top:8px;font-size:14px;font-weight:700}
 footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 .totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .totop.show{opacity:.85;pointer-events:auto}
@@ -212,6 +216,11 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
   <div class="sec-label">MENU</div>
   <h2>무엇부터 볼까요?</h2>
   <p class="lead">카드를 누르면 해당 페이지로 이동. 위쪽 메뉴로도 언제든 이동 가능</p>
+  <div class="hub-group">강의 슬라이드</div>
+  <div class="deck">
+    <div class="deck-frame"><iframe src="https://docs.google.com/presentation/d/e/2PACX-1vSgrPJQRZGdkOq0tOnGizJBTbl4XGyoID9EXpmdpeKxdTDjcooV2qpB2xypQ63JxPQqh6R_CeIbpsE4/embed?start=false&amp;loop=false&amp;delayms=3000" title="반복 업무 빼기, 학교 지원 채우기 강의 슬라이드" allowfullscreen loading="lazy"></iframe></div>
+    <a class="deck-open" href="https://docs.google.com/presentation/d/e/2PACX-1vSgrPJQRZGdkOq0tOnGizJBTbl4XGyoID9EXpmdpeKxdTDjcooV2qpB2xypQ63JxPQqh6R_CeIbpsE4/pub?start=false&amp;loop=false&amp;delayms=3000" target="_blank" rel="noopener">새 창에서 크게 보기 ↗</a>
+  </div>
   <div class="hub-group">시작하기</div>
   <div class="hub">
     <a href="#intro"><div class="n">START</div><b>Apps Script란</b><span>반복 업무 예시, 업무 경감 지도, 4가지 유형</span></a>
