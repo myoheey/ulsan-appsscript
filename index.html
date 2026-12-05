@@ -15,7 +15,7 @@
   --r:14px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-padding-top:72px}
 body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;word-break:keep-all}
 a{color:var(--accent-ink)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
@@ -142,6 +142,27 @@ tr:last-child td{border-bottom:none}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent)}
 .sticky{position:sticky;top:76px}
 
+/* pages */
+main > section{display:none;padding-top:36px;min-height:60vh}
+main > section.active{display:block}
+body:not(.is-home) .hero{display:none}
+.hub{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hub a{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:transform .12s,border-color .12s,box-shadow .12s}
+.hub a:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 18px rgba(46,58,154,.08)}
+.hub .n{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+.hub b{display:block;font-size:18px;margin:4px 0 4px}
+.hub span{font-size:14.5px;color:var(--sub)}
+.hub a.k1{border-top:4px solid var(--t1)} .hub a.k2{border-top:4px solid var(--t2)} .hub a.k3{border-top:4px solid var(--t3)} .hub a.k4{border-top:4px solid var(--t4)}
+.hub-group{font-size:13px;font-weight:800;color:var(--sub);margin:26px 0 10px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;max-width:48%;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager a small{display:block;color:var(--sub);font-size:12.5px;font-weight:700}
+.pager a b{font-size:16px}
+.pager a.next{text-align:right;margin-left:auto}
+.crumb{display:inline-block;font-size:14px;font-weight:700;text-decoration:none;color:var(--sub);margin-bottom:6px}
+.crumb:hover{color:var(--accent-ink)}
+nav.toc a.home-link{color:var(--ink)}
 footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 .totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .totop.show{opacity:.85;pointer-events:auto}
@@ -166,6 +187,7 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
 
 <nav class="toc" aria-label="목차">
   <div class="wrap">
+    <a href="#home" class="home-link">처음</a>
     <a href="#intro">Apps Script란</a>
     <a href="#choose">유형 고르기</a>
     <a href="#common">공통 준비</a>
@@ -180,6 +202,32 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
 </nav>
 
 <main class="wrap">
+
+<!-- HOME -->
+<section id="home">
+  <div class="sec-label">MENU</div>
+  <h2>무엇부터 볼까요?</h2>
+  <p class="lead">카드를 누르면 해당 페이지로 이동. 위쪽 메뉴로도 언제든 이동 가능</p>
+  <div class="hub-group">시작하기</div>
+  <div class="hub">
+    <a href="#intro"><div class="n">START</div><b>Apps Script란</b><span>반복 업무 예시, 업무 경감 지도, 4가지 유형</span></a>
+    <a href="#choose"><div class="n">TOOL</div><b>유형 고르기</b><span>질문 두 개로 내 업무 유형 찾기</span></a>
+    <a href="#common"><div class="n">PART 01</div><b>공통 준비</b><span>편집기 열기, 붙여 넣기, 권한 승인, AI 요청 틀</span></a>
+  </div>
+  <div class="hub-group">유형별 따라 하기</div>
+  <div class="hub">
+    <a href="#type1" class="k1"><div class="n">PART 02 · 유형 1</div><b>자동화</b><span>트리거로 정해진 때 저절로 실행</span></a>
+    <a href="#type2" class="k2"><div class="n">PART 03 · 유형 2</div><b>설문지 제작</b><span>▶ 실행 한 번으로 설문지 생성</span></a>
+    <a href="#type3" class="k3"><div class="n">PART 04 · 유형 3</div><b>보여 주는 웹페이지</b><span>Code.gs + index.html, 웹 앱 배포</span></a>
+    <a href="#type4" class="k4"><div class="n">PART 05 · 유형 4</div><b>시트 연동 웹페이지</b><span>입력 → 시트 저장 → 다시 읽기</span></a>
+  </div>
+  <div class="hub-group">막혔을 때 · 마무리</div>
+  <div class="hub">
+    <a href="#trouble"><div class="n">PART 06</div><b>문제 해결</b><span>오류 검색, 오류 질문 틀, 기관에서 지킬 것</span></a>
+    <a href="#check"><div class="n">CHECK</div><b>배포 전 체크리스트</b><span>유형별로 체크</span></a>
+    <a href="#practice"><div class="n">PRACTICE</div><b>오늘의 실습</b><span>빈칸 채우면 AI 요청문 완성</span></a>
+  </div>
+</section>
 
 <!-- INTRO -->
 <section id="intro">
@@ -728,15 +776,35 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
   ids.forEach(function(i){document.getElementById(i).addEventListener('input',build);document.getElementById(i).addEventListener('change',build)});
   build();
 
-  // nav highlight + to top
-  var links=document.querySelectorAll('nav.toc a'),secs=[].map.call(links,function(a){return document.querySelector(a.getAttribute('href'))});
+  // page router
+  var order=['home','intro','choose','common','type1','type2','type3','type4','trouble','check','practice'];
+  var title={home:'처음',intro:'Apps Script란',choose:'유형 고르기',common:'공통 준비',type1:'유형 1 · 자동화',type2:'유형 2 · 설문지 제작',type3:'유형 3 · 보여 주는 웹페이지',type4:'유형 4 · 시트 연동 웹페이지',trouble:'문제 해결',check:'배포 전 체크리스트',practice:'오늘의 실습'};
+  order.forEach(function(id,i){
+    if(id==='home')return;
+    var sec=document.getElementById(id);
+    var c=document.createElement('a');c.href='#home';c.className='crumb';c.textContent='← 처음으로';
+    sec.insertBefore(c,sec.firstChild);
+    var pg=document.createElement('div');pg.className='pager';
+    var prev=order[i-1],next=order[i+1];
+    if(prev&&prev!=='home')pg.innerHTML+='<a href="#'+prev+'"><small>← 이전</small><b>'+title[prev]+'</b></a>';
+    if(next)pg.innerHTML+='<a class="next" href="#'+next+'"><small>다음 →</small><b>'+title[next]+'</b></a>';
+    sec.appendChild(pg);
+  });
+  var links=document.querySelectorAll('nav.toc a');
+  function route(){
+    var id=(location.hash||'#home').slice(1);
+    if(order.indexOf(id)<0)id='home';
+    order.forEach(function(x){document.getElementById(x).classList.toggle('active',x===id)});
+    document.body.classList.toggle('is-home',id==='home');
+    links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})});
+    document.title=(id==='home'?'':title[id]+' · ')+'반복 업무 빼기, 학교 지원 채우기';
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+
   var top=document.getElementById('totop');
-  window.addEventListener('scroll',function(){
-    var y=window.scrollY+90,cur=-1;
-    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});
-    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
-    top.classList.toggle('show',window.scrollY>600);
-  },{passive:true});
+  window.addEventListener('scroll',function(){top.classList.toggle('show',window.scrollY>600)},{passive:true});
   top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
 })();
 </script>
