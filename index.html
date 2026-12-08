@@ -170,6 +170,7 @@ nav.toc a.home-link{color:var(--ink)}
 .deck-frame{position:relative;width:100%;aspect-ratio:16/9;background:#E9ECF4;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .deck-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .deck-open{display:inline-block;margin-top:8px;font-size:14px;font-weight:700}
+.prompt pre.tsv{tab-size:16;-moz-tab-size:16}
 footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 .totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .totop.show{opacity:.85;pointer-events:auto}
@@ -401,6 +402,37 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
       <li><b>등록 확인</b><span>트리거 목록에 함수 한 줄 표시. 같은 함수가 두 줄이면 하나 삭제. 정한 시각 이후 실행 메뉴에서 동작 확인</span></li>
     </ol>
     <div class="warnbox">두 번 등록하면 메일도 두 번 발송</div>
+
+    <div class="sub-h">실습 파일 만들기 · 가상 제출현황 데이터</div>
+    <ol class="steps">
+      <li><b>새 구글 시트 만들기</b><span><a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>로 바로 열기. 파일 이름 예: 제출현황 실습</span></li>
+      <li><b>아래쪽 시트 탭 이름을 ‘제출현황’으로 바꾸기</b><span>탭 이름을 두 번 클릭해 수정. 코드가 이 이름으로 시트를 찾음</span></li>
+      <li><b>아래 ‘데이터 복사’ → 시트 A1 칸 클릭 → 붙여 넣기 (Ctrl+V)</b><span>A~D열로 자동으로 나뉨. 미제출(X) 학교 4곳 포함</span></li>
+    </ol>
+    <div class="prompt">
+      <div class="ph"><span class="pl">제출현황 실습 데이터 · A1 칸에 붙여 넣기 (가상 학교·담당자)</span><button class="copy">데이터 복사</button></div>
+<pre class="code tsv">제출일	학교명	담당자	제출 여부
+2026-12-01	가람초등학교	김서윤	O
+2026-12-01	나래중학교	이도현	O
+	다솜초등학교	박지우	X
+2026-12-02	라온고등학교	최하준	O
+	마루중학교	정예린	X
+2026-12-02	바다초등학교	강민재	O
+2026-12-03	새봄중학교	윤채원	O
+	아름고등학교	장시우	X
+2026-12-03	자람초등학교	임수아	O
+2026-12-04	찬솔중학교	한지호	O
+	푸른초등학교	오다은	X
+2026-12-04	한빛고등학교	신유찬	O</pre>
+    </div>
+    <details class="codewrap" style="margin-top:10px">
+      <summary>붙여 넣으면 이렇게 보임</summary>
+      <div class="tbl-wrap" style="margin-top:10px"><table>
+        <thead><tr><th>A 제출일</th><th>B 학교명</th><th>C 담당자</th><th>D 제출 여부</th></tr></thead>
+        <tbody><tr><td>2026-12-01</td><td>가람초등학교</td><td>김서윤</td><td>O</td></tr><tr><td>2026-12-01</td><td>나래중학교</td><td>이도현</td><td>O</td></tr><tr><td></td><td>다솜초등학교</td><td>박지우</td><td>X</td></tr><tr><td>2026-12-02</td><td>라온고등학교</td><td>최하준</td><td>O</td></tr><tr><td></td><td>마루중학교</td><td>정예린</td><td>X</td></tr><tr><td>2026-12-02</td><td>바다초등학교</td><td>강민재</td><td>O</td></tr><tr><td>2026-12-03</td><td>새봄중학교</td><td>윤채원</td><td>O</td></tr><tr><td></td><td>아름고등학교</td><td>장시우</td><td>X</td></tr><tr><td>2026-12-03</td><td>자람초등학교</td><td>임수아</td><td>O</td></tr><tr><td>2026-12-04</td><td>찬솔중학교</td><td>한지호</td><td>O</td></tr><tr><td></td><td>푸른초등학교</td><td>오다은</td><td>X</td></tr><tr><td>2026-12-04</td><td>한빛고등학교</td><td>신유찬</td><td>O</td></tr></tbody>
+      </table></div>
+    </details>
+    <div class="tip">학교명·담당자는 모두 실습용 가상 데이터. 실제 업무 시트로 바꿀 때도 탭 이름과 열 순서만 같으면 같은 코드로 동작</div>
 
     <div class="prompt">
       <div class="ph"><span class="pl">유형 1 · 자동화 예시 (미제출 학교 확인)</span><button class="copy">복사</button></div>
@@ -1036,7 +1068,7 @@ function toast_(msg) {
 
   // copy buttons
   function copyText(t,btn){
-    var done=function(){btn.textContent='복사됨';btn.classList.add('done');setTimeout(function(){btn.textContent='복사';btn.classList.remove('done')},1500)};
+    var done=function(){var t0=btn.dataset.label||(btn.dataset.label=btn.textContent);btn.textContent='복사됨';btn.classList.add('done');setTimeout(function(){btn.textContent=t0;btn.classList.remove('done')},1500)};
     if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done()})}else{fallback(t);done()}
   }
   function fallback(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
