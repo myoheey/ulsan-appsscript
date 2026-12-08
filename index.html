@@ -471,6 +471,31 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
       <li><b>다듬고 보내기</b><span>문항·정답·배점 확인 → 제목·테마·이미지는 설문지 화면에서 수정 → 응답 시트 연결 확인 후 대상자에게 발송</span></li>
     </ol>
 
+    <div class="sub-h">예시 A 실습 데이터 · 직무연수 이수 확인 퀴즈</div>
+    <ol class="steps">
+      <li><b>새 구글 시트 만들기 → 아래쪽 탭 이름을 ‘문항’으로 바꾸기</b><span><a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>로 바로 열기</span></li>
+      <li><b>아래 ‘데이터 복사’ → A1 칸 클릭 → 붙여 넣기 (Ctrl+V)</b><span>A~H열로 자동으로 나뉨. 객관식 5문항(각 20점) + 장문 1문항(채점 없음) = 100점</span></li>
+      <li><b>이 시트에서 확장 프로그램 &gt; Apps Script → 아래 예시 A 프롬프트로 받은 코드 실행</b></li>
+    </ol>
+    <div class="prompt">
+      <div class="ph"><span class="pl">‘문항’ 탭 데이터 · A1 칸에 붙여 넣기</span><button class="copy">데이터 복사</button></div>
+<pre class="code tsv" hidden>문항	유형	보기1	보기2	보기3	보기4	정답	배점
+웹 앱을 고친 뒤 같은 주소에 반영하는 방법은?	객관식	저장만 한다	새 배포를 누른다	배포 관리에서 새 버전으로 배포한다	시트를 새로고침한다	배포 관리에서 새 버전으로 배포한다	20
+매일 아침 정해진 시간에 저절로 실행되게 하려면 무엇을 등록하는가?	객관식	트리거	매크로	필터	조건부 서식	트리거	20
+다른 사람과 공유해야 하는 웹 앱 주소는?	객관식	/dev로 끝나는 주소	/exec로 끝나는 주소	/edit로 끝나는 주소	/copy로 끝나는 주소	/exec로 끝나는 주소	20
+유형 3과 달리 유형 4(시트 연동 웹페이지)에 꼭 필요한 것은?	객관식	Code.gs	index.html	구글 시트	트리거	구글 시트	20
+API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?	객관식	스크립트 속성	시트 A1 칸	코드 맨 위	메일 본문	스크립트 속성	20
+내 업무 중 Apps Script로 줄이고 싶은 일을 적어 주세요.	장문						0</pre>
+<p style="margin:0;color:#C9CEE4;font-size:14.5px">8개 열(문항·유형·보기1~4·정답·배점) × 7줄. 붙여 넣을 모양은 아래 표 참고</p>
+    </div>
+    <details class="codewrap" style="margin-top:10px" open>
+      <summary>붙여 넣으면 이렇게 보임</summary>
+      <div class="tbl-wrap" style="margin-top:10px"><table>
+        <thead><tr><th>A 문항</th><th>B 유형</th><th>C 보기1</th><th>D 보기2</th><th>E 보기3</th><th>F 보기4</th><th>G 정답</th><th>H 배점</th></tr></thead>
+        <tbody><tr><td>웹 앱을 고친 뒤 같은 주소에 반영하는 방법은?</td><td>객관식</td><td>저장만 한다</td><td>새 배포를 누른다</td><td>배포 관리에서 새 버전으로 배포한다</td><td>시트를 새로고침한다</td><td>배포 관리에서 새 버전으로 배포한다</td><td>20</td></tr><tr><td>매일 아침 정해진 시간에 저절로 실행되게 하려면 무엇을 등록하는가?</td><td>객관식</td><td>트리거</td><td>매크로</td><td>필터</td><td>조건부 서식</td><td>트리거</td><td>20</td></tr><tr><td>다른 사람과 공유해야 하는 웹 앱 주소는?</td><td>객관식</td><td>/dev로 끝나는 주소</td><td>/exec로 끝나는 주소</td><td>/edit로 끝나는 주소</td><td>/copy로 끝나는 주소</td><td>/exec로 끝나는 주소</td><td>20</td></tr><tr><td>유형 3과 달리 유형 4(시트 연동 웹페이지)에 꼭 필요한 것은?</td><td>객관식</td><td>Code.gs</td><td>index.html</td><td>구글 시트</td><td>트리거</td><td>구글 시트</td><td>20</td></tr><tr><td>API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?</td><td>객관식</td><td>스크립트 속성</td><td>시트 A1 칸</td><td>코드 맨 위</td><td>메일 본문</td><td>스크립트 속성</td><td>20</td></tr><tr><td>내 업무 중 Apps Script로 줄이고 싶은 일을 적어 주세요.</td><td>장문</td><td></td><td></td><td></td><td></td><td></td><td>0</td></tr></tbody>
+      </table></div>
+    </details>
+
     <div class="prompt">
       <div class="ph"><span class="pl">유형 2 · 예시 A (시트 문항 읽기)</span><button class="copy">복사</button></div>
 <pre>Google Apps Script로 구글 설문지를 만드는 코드를 짜 줘.
@@ -487,6 +512,31 @@ footer{margin-top:64px;padding:30px 0 40px;border-top:1px solid var(--line);colo
 - 객관식·체크박스·단답·장문·척도 중 문항 유형은 보기 모양을 보고 판단해 줘.
 - 판단이 애매한 문항은 코드 아래에 목록으로 알려 줘.
 - 만들고 나면 설문지 편집 링크와 응답 링크를 실행 로그에 찍어 줘.</pre>
+    </div>
+
+    <div class="sub-h">예시 B 실습 데이터 · 연수 만족도 조사 원문</div>
+    <p style="color:var(--sub);margin:0 0 10px">한글 문서에서 복사해 온 문항이라고 생각하고 사용. 예시 B 프롬프트의 ‘(문항 원문 … 붙여 넣기)’ 자리에 그대로 붙여 넣기. 2번·4번처럼 객관식인지 척도인지 애매한 문항을 AI가 어떻게 판단하는지 확인해 보기</p>
+    <div class="prompt">
+      <div class="ph"><span class="pl">연수 만족도 조사 문항 원문 (7문항)</span><button class="copy">원문 복사</button></div>
+<pre>연수 만족도 조사
+
+1. 소속 기관을 적어 주세요.
+
+2. 연수 내용은 업무에 도움이 되었습니까?
+   ① 매우 그렇다  ② 그렇다  ③ 보통이다  ④ 그렇지 않다  ⑤ 전혀 그렇지 않다
+
+3. 가장 도움이 된 내용을 모두 골라 주세요.
+   □ 공통 준비(편집기·권한 승인)  □ 유형 1 자동화  □ 유형 2 설문지 제작
+   □ 유형 3 보여 주는 웹페이지  □ 유형 4 시트 연동 웹페이지  □ 보너스 지식카드
+
+4. 강사의 설명은 이해하기 쉬웠습니까? (1점 매우 어려움 ~ 5점 매우 쉬움)
+
+5. 연수 시간은 적절했습니까?
+   ① 짧았다  ② 적절했다  ③ 길었다
+
+6. 업무에 바로 적용해 보고 싶은 것을 적어 주세요.
+
+7. 다음 연수에서 다루었으면 하는 주제나 건의 사항을 자유롭게 적어 주세요.</pre>
     </div>
 
     <div class="sub-h">꼭 알아 둘 점</div>
