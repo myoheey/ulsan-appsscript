@@ -587,6 +587,26 @@ API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?	객
 - 배포 설정(실행 사용자, 액세스 권한)을 무엇으로 골라야 하는지도 알려 줘.</pre>
     </div>
 
+    <div class="sub-h">실습 데이터 · 8회차 연수 일정</div>
+    <p style="color:var(--sub);margin:0 0 10px">위 프롬프트를 붙여 넣은 뒤, 같은 입력창 맨 아래에 이 일정 자료를 이어서 붙여 넣기. 회차·날짜·주제·준비물을 AI가 카드로 나눠 보여 줌 (가상 일정)</p>
+    <div class="prompt">
+      <div class="ph"><span class="pl">연수 일정 자료 · 프롬프트 아래에 이어 붙이기</span><button class="copy">자료 복사</button></div>
+<pre>[연수 일정 자료]
+연수명: 2027 상반기 교원 디지털 업무 역량 연수 (8회차)
+시간: 매주 수요일 15:00~17:00 / 장소: 울산교육연구정보원 3층 컴퓨터실
+
+1회차 | 3월 10일 | 구글 워크스페이스 시작하기 | 준비물: 학교 구글 계정, 노트북
+2회차 | 3월 17일 | 스프레드시트 함수와 필터 | 준비물: 학교 업무 엑셀 파일 1개
+3회차 | 3월 24일 | 구글 설문지로 신청·평가 받기 | 준비물: 기존 신청서 양식(한글 파일)
+4회차 | 3월 31일 | Apps Script 첫걸음 | 준비물: 반복 업무 목록 메모
+5회차 | 4월 7일 | 트리거로 메일 자동 발송 | 준비물: 제출현황 시트
+6회차 | 4월 14일 | 웹 앱으로 안내 페이지 만들기 | 준비물: 안내문 원고
+7회차 | 4월 21일 | 시트 연동 신청 페이지 만들기 | 준비물: 신청 항목 목록
+8회차 | 4월 28일 | 내 업무 자동화 발표 | 준비물: 완성한 스크립트 또는 웹 앱 주소
+
+문의: 교육연구정보원 연구사 (내선 1234)</pre>
+    </div>
+
     <div class="sub-h">꼭 알아 둘 점</div>
     <div class="notes">
       <div class="note"><b>파일 이름 일치</b><span>createHtmlOutputFromFile('index') → HTML 파일 이름도 index</span></div>
@@ -637,6 +657,43 @@ API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?	객
 - 정원이 차면 마감되고, 여러 명이 동시에 제출해도 줄이 꼬이지 않게 해 줘.
 - 파일은 Code.gs와 index.html로 나누고, 배포 설정과 설치 순서도 알려 줘.</pre>
     </div>
+
+    <div class="sub-h">실습 데이터 · 신청 시트와 연수 목록</div>
+    <ol class="steps">
+      <li><b>새 구글 시트 → 아래쪽 탭 이름을 ‘신청’으로 바꾸기</b><span><a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>로 바로 열기</span></li>
+      <li><b>아래 ‘데이터 복사’ → A1 칸 클릭 → 붙여 넣기</b><span>머리글(제출시각 | 학교명 | 이름 | 연수명 | 문의)과 기존 신청 3줄. 불러오기·정원 마감을 바로 시험할 수 있음</span></li>
+      <li><b>예시 프롬프트 맨 아래에 ‘연수 목록·정원’ 줄을 이어 붙이기</b></li>
+    </ol>
+    <div class="prompt">
+      <div class="ph"><span class="pl">‘신청’ 탭 데이터 · A1 칸에 붙여 넣기 (가상 학교·이름)</span><button class="copy">데이터 복사</button></div>
+<pre class="code tsv" hidden>제출시각	학교명	이름	연수명	문의
+2026-12-07 09:12	가람초등학교	김서윤	AI 업무 자동화 기초	노트북 지참 여부
+2026-12-07 10:30	나래중학교	이도현	AI 업무 자동화 기초	
+2026-12-07 11:05	가람초등학교	김서윤	구글 설문지로 평가 만들기	주차 가능 여부</pre>
+<p style="margin:0;color:#C9CEE4;font-size:14.5px">5개 열 × 4줄 (머리글 + 기존 신청 3건). 붙여 넣을 모양은 아래 표 참고</p>
+    </div>
+    <details class="codewrap" style="margin-top:10px" open>
+      <summary>붙여 넣으면 이렇게 보임</summary>
+      <div class="tbl-wrap" style="margin-top:10px"><table>
+        <thead><tr><th>A 제출시각</th><th>B 학교명</th><th>C 이름</th><th>D 연수명</th><th>E 문의</th></tr></thead>
+        <tbody><tr><td>2026-12-07 09:12</td><td>가람초등학교</td><td>김서윤</td><td>AI 업무 자동화 기초</td><td>노트북 지참 여부</td></tr><tr><td>2026-12-07 10:30</td><td>나래중학교</td><td>이도현</td><td>AI 업무 자동화 기초</td><td></td></tr><tr><td>2026-12-07 11:05</td><td>가람초등학교</td><td>김서윤</td><td>구글 설문지로 평가 만들기</td><td>주차 가능 여부</td></tr></tbody>
+      </table></div>
+    </details>
+    <div class="prompt">
+      <div class="ph"><span class="pl">연수 목록·정원 · 프롬프트 아래에 이어 붙이기</span><button class="copy">목록 복사</button></div>
+<pre>- 연수명은 아래 목록에서 고르게 해 줘. (정원)
+  AI 업무 자동화 기초 (3명)
+  구글 설문지로 평가 만들기 (20명)
+  웹 앱으로 안내 페이지 만들기 (20명)
+- 정원은 &#x27;신청&#x27; 탭에 이미 있는 줄까지 세서 판단해 줘.</pre>
+    </div>
+    <div class="sub-h">시험해 볼 것</div>
+    <div class="notes">
+      <div class="note"><b>불러오기</b><span>가람초등학교 · 김서윤 입력 → 신청 2건만 표시. 나래중 이도현 기록은 보이지 않아야 함</span></div>
+      <div class="note"><b>정원 마감</b><span>‘AI 업무 자동화 기초’는 이미 2명. 한 명 더 신청하면 3명으로 마감, 그다음 신청은 막혀야 함</span></div>
+      <div class="note"><b>저장 위치</b><span>새 신청이 4번째 줄 아래에 추가되고 열 순서가 머리글과 맞는지 확인</span></div>
+    </div>
+
 
     <div class="sub-h">꼭 알아 둘 점</div>
     <div class="notes">
