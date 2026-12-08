@@ -570,6 +570,21 @@ API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?	객
       <li><b>열어 보기</b><span>새 창·휴대폰에서 확인. 구글 사이트는 <span class="path">삽입 &gt; 삽입 &gt; URL</span>에 주소 붙여 넣기. 시크릿 창으로 열면 다른 사람에게 보이는 모습 확인 가능</span></li>
     </ol>
 
+    <div class="sub-h">구글 사이트에 넣어 안내바 없애기</div>
+    <div class="card" style="border:2px solid var(--t3);margin-bottom:12px">
+      <span class="tag c3">웹 앱을 바로 열면</span>
+      <h3>맨 위에 회색 안내바가 뜸</h3>
+      <p>/exec 주소를 그대로 열면 화면 맨 위에 ‘Google Apps Script 사용자가 만든 애플리케이션’이라는 회색 안내바가 붙음. 같은 기관 계정으로 열면 보이지 않기도 하지만, 학교 선생님처럼 바깥 계정으로 여는 사람에게는 보임. <b style="color:var(--ink)">구글 사이트에 넣어서 공유하면 안내바가 사라지고 주소도 짧아짐</b></p>
+    </div>
+    <ol class="steps">
+      <li><b>웹 앱 배포 → /exec 주소 복사</b><span>액세스 권한이 ‘모든 사용자’여야 사이트 방문자에게도 보임</span></li>
+      <li><b><a href="https://sites.google.com" target="_blank" rel="noopener">sites.google.com</a>에서 새 사이트 만들기</b><span>빈 사이트로 시작. 사이트 이름 예: 2027 상반기 연수 안내</span></li>
+      <li><b>오른쪽 ‘삽입’ 탭 → 삽입 → URL에 /exec 주소 붙여 넣기 → 삽입</b></li>
+      <li><b>모서리를 끌어 크기 맞추기</b><span>가로는 페이지 폭에 맞게, 세로는 웹 앱 내용이 잘리지 않을 만큼 넉넉하게</span></li>
+      <li><b>오른쪽 위 게시 → 사이트 주소 공유</b><span>웹 앱을 고친 뒤에도 배포 관리 → 새 버전이면 주소가 그대로라 사이트는 다시 손댈 필요 없음</span></li>
+    </ol>
+    <div class="tip">유형 4(시트 연동 웹페이지)도 같은 방법으로 사이트에 넣으면 신청 페이지를 안내바 없이 공유 가능</div>
+
     <div class="card" style="margin-top:16px;border:2px solid var(--t3)">
       <span class="tag c3">가장 많이 헷갈리는 부분</span>
       <h3>수정 내용 반영</h3>
@@ -719,6 +734,7 @@ API 키처럼 코드에 직접 쓰면 안 되는 값을 보관하는 곳은?	객
       <tr><td>확인하지 않은 앱 경고</td><td>구글 검수를 받지 않은 내 코드</td><td>고급 → 이동 → 허용</td></tr>
       <tr><td>고쳤는데 웹페이지 그대로</td><td>새 버전 배포를 안 함</td><td>배포 관리 → 연필 → 새 버전</td></tr>
       <tr><td>웹 앱 주소가 바뀜</td><td>새 배포를 다시 누름</td><td>다음부터 배포 관리에서 수정</td></tr>
+      <tr><td>웹 앱 맨 위에 회색 안내바가 뜸</td><td>구글이 사용자가 만든 앱임을 알리는 표시</td><td>구글 사이트에 삽입해서 사이트 주소로 공유</td></tr>
       <tr><td>페이지가 하얗게 나옴</td><td>HTML 파일 이름 불일치</td><td>파일 이름을 index로 맞춤</td></tr>
       <tr><td>다른 사람이 못 엶</td><td>액세스 ‘나만’, 또는 /dev 주소 공유</td><td>액세스 권한 변경, /exec 주소 공유</td></tr>
       <tr><td>‘모든 사용자’ 항목이 없음</td><td>기관 관리자 설정</td><td>기관 도메인 내 사용자로 배포 또는 정보부서에 문의</td></tr>
